@@ -1,0 +1,14 @@
+{
+  "name": "agentic-architecture-plugins",
+  "owner": {
+    "name": "Edwin van Wijk",
+    "email": "edwinw@infosupport.com"
+  },
+  "plugins": [
+    {
+      "name": "architecture-scan",
+      "source": "./plugins/architecture-scan",
+      "description": "Generic, resumable architecture/codebase assessment scan. Produces evidence-based findings and an upgrade roadmap for any codebase, in any technology."
+    }
+  ]
+}
