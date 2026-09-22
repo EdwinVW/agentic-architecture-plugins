@@ -1,0 +1,81 @@
+# Architecture Scan
+
+A structured health check of a software system — what it's built from, how it's put
+together, how well it's built, and what it would take to bring it up to a modern,
+maintainable standard.
+
+It's designed for any codebase, in any technology, in any industry. You don't need to
+tell us what to look for; the scan figures out the shape of your system on its own and
+adapts its questions to it.
+
+## Installing this plugin
+
+This directory is a self-contained Claude Code plugin — everything needed to run a
+scan (the `architecture-scan` skill, the `scan-phase` subagent, and the 14 phase
+instruction files), with no extra project setup required. Add it as a local plugin
+from Claude Code:
+
+```
+/plugin marketplace add https://github.com/EdwinVW/agentic-architecture-plugins
+/plugin install architecture-scan@agentic-architecture-plugins
+```
+
+installed, invoke it in any project with `/architecture-scan` (or by describing what
+you want, e.g. "scan this codebase's architecture").
+
+## What you get
+
+Two reports, written in plain language and backed by concrete evidence from your own
+codebase — not generic checklist scores.
+
+- **Risks, Issues, Gaps, and Positives** — starts with what's already working well,
+  then lists what's risky, broken, or missing, ordered by how much it matters.
+- **Upgrade Roadmap** — a practical plan to close those gaps, split into quick wins,
+  medium-term work, and larger structural changes, plus an explicit recommendation on
+  whether the best path forward is to evolve the current system, rebuild it, or a
+  mix of both.
+
+## What the scan looks at
+
+| Area | What it tells you |
+|---|---|
+| Technology stack | What languages, frameworks, and tools the system is built on |
+| System structure | How the system is organized into subsystems and business areas |
+| Architecture | What architectural style is in use, and how consistently it's applied |
+| Code quality | How consistent, clear, and maintainable the code is |
+| Testing | Whether the system is protected by automated tests |
+| Security | Exposed secrets, weak points, and other security risks |
+| Build & deployment | How (and how reliably) the system gets built and released |
+| Operations | Whether problems in production would actually be visible |
+| Data | Where data lives and how it flows through the system |
+| Documentation | Whether the documentation still matches reality |
+
+## How it works, at a glance
+
+The scan moves through four stages. Each stage builds on the last, and every
+conclusion in the final reports can be traced back to something concretely observed
+in the codebase — no guesswork, no boilerplate advice.
+
+```mermaid
+flowchart LR
+    A["Scope &amp; Orient<br/>What are we looking at,<br/>and where does everything live?"]
+    B["Map the System<br/>What are the moving parts,<br/>and how are they organized?"]
+    C["Assess Quality &amp; Risk<br/>How well is it built,<br/>and what could go wrong?"]
+    D["Report &amp; Roadmap<br/>What matters most,<br/>and what should happen next?"]
+
+    A --> B --> C --> D
+```
+
+For a detailed, technical breakdown of every step — including the specific checks
+performed and how the scan is kept resumable — see [WORKFLOW.md](WORKFLOW.md).
+
+## Why this approach
+
+- **Evidence-based.** Every finding points back to a specific, real observation in
+  your codebase — not a generic score from a checklist.
+- **Balanced.** The first thing you'll read is what's already working well, not just
+  a list of problems.
+- **Actionable.** The output isn't just a diagnosis — it's a prioritized plan, with an
+  explicit recommendation on the best way forward.
+- **Resumable.** A scan can be paused and picked up again later without losing
+  progress or repeating work, which keeps large engagements practical.
