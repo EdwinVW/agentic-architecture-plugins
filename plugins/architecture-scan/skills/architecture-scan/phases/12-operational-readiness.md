@@ -5,7 +5,7 @@ Assess evidence of observability (structured logging, metrics, tracing), monitor
 alerting configuration, and health-check/readiness endpoints per subsystem.
 
 ## Inputs
-- `04-navigation-map.md`
+- `03-navigation-map.md`
 - `05-subsystems.md`
 - `11-cicd-maturity.md`
 

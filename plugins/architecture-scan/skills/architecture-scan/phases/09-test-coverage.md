@@ -7,8 +7,8 @@ Do not attempt to compute an exact coverage percentage unless a coverage report 
 already present in the repo — describe apparent coverage qualitatively otherwise.
 
 ## Inputs
-- `04-navigation-map.md`
-- `03-tech-stack.md`
+- `03-navigation-map.md`
+- `04-tech-stack.md`
 - `08-code-quality.md`
 
 ## Output

@@ -8,8 +8,8 @@ repo, authentication/authorization patterns, and input-handling patterns at trus
 boundaries (e.g. API entry points).
 
 ## Inputs
-- `04-navigation-map.md`
-- `03-tech-stack.md`
+- `03-navigation-map.md`
+- `04-tech-stack.md`
 - `05-subsystems.md`
 
 ## Output

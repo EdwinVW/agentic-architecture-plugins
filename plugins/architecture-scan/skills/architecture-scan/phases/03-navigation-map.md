@@ -1,20 +1,22 @@
-# Phase 4: Navigation Map
+# Phase 3: Navigation Map
 
 ## Goal
 Produce the index that every later phase will consult instead of re-exploring the
 codebase from scratch. This is the single most important cost-control artifact in the
 whole scan — it must let a later phase go straight to the right directory or file
-without a fresh directory walk.
+without a fresh directory walk. This is also the first analysis phase — no prior
+phase output exists yet, so explore the codebase root directly.
 
 ## Inputs
-- `codebase_path`, `scope_exclusions`
-- `03-tech-stack.md`
+- `codebase_path` (from state.json, supplied in your dispatch prompt)
+- `scope_exclusions` (from state.json — do not scan these paths)
+- `02-exclusions.md` in the scan folder, for any scope notes
 
 ## Output
-Write `04-navigation-map.md` with these sections:
+Write `03-navigation-map.md` with these sections:
 
 ```
-# Phase 4: Navigation Map
+# Phase 3: Navigation Map
 
 ## Directory Map
 A table of significant directories (skip excluded paths, skip directories with no
@@ -55,7 +57,7 @@ file inside it to confirm before describing its purpose.
 ## Scoping Role
 After you write this file, the orchestrator pauses the scan so the user can review the
 Directory Map and mark any row's `In Scope` column `no` to exclude that directory from
-every phase from Phase 5 onward — this is a finer-grained, structural complement to the
+every phase from Phase 4 onward — this is a finer-grained, structural complement to the
 file/pattern exclusions gathered in Phase 2 (Exclusions). You do not need to do anything
 about this yourself; just make sure every row defaults to `yes` and reflects a real,
 significant directory.

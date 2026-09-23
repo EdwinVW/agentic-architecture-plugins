@@ -27,8 +27,8 @@ Look in the current working directory for folders matching `Scan-*`.
   "phases": {
     "01-goals": { "status": "pending" },
     "02-exclusions": { "status": "pending" },
-    "03-tech-stack": { "status": "pending" },
-    "04-navigation-map": { "status": "pending" },
+    "03-navigation-map": { "status": "pending" },
+    "04-tech-stack": { "status": "pending" },
     "05-subsystems": { "status": "pending" },
     "06-domains": { "status": "pending" },
     "07-architecture-style": { "status": "pending" },
@@ -68,8 +68,8 @@ Repeat until every key in `phases` is `"done"`, or a phase fails:
    instead of dispatching a subagent, then restart this loop from step 1.
 3. **If that phase key is `02-exclusions`:** run "Phase 2 — Exclusions" below instead of
    dispatching a subagent, then restart this loop from step 1.
-4. **If that phase key is `04-navigation-map` and its status is `"awaiting_user_review"`:**
-   run "Phase 4 — Navigation Map Review" below instead of dispatching a subagent, then
+4. **If that phase key is `03-navigation-map` and its status is `"awaiting_user_review"`:**
+   run "Phase 3 — Navigation Map Review" below instead of dispatching a subagent, then
    restart this loop from step 1.
 5. **Otherwise**, dispatch the `scan-phase` subagent (via the Agent tool) with a prompt
    giving it:
@@ -82,10 +82,10 @@ Repeat until every key in `phases` is `"done"`, or a phase fails:
    - for `16-roadmap` specifically: also pass the absolute path to `01-goals.md`
 6. **If the subagent succeeds** (its expected output file(s) now exist in the scan
    folder):
-   - **If the phase key is `04-navigation-map`:** set its status to
+   - **If the phase key is `03-navigation-map`:** set its status to
      `"awaiting_user_review"` (not `"done"`) and save `state.json`. This phase must not
      run in parallel with, or be followed immediately by, any later phase — tell the
-     user the map was built and ask them to review it (see "Phase 4 — Navigation Map
+     user the map was built and ask them to review it (see "Phase 3 — Navigation Map
      Review" below), then stop the turn; do not proceed further until they confirm.
    - **Otherwise:** set the phase's status to `"done"` with a `completed_at` timestamp,
      save `state.json`, and report a one-line progress update to the user (e.g. "Phase 8
@@ -173,21 +173,21 @@ useful input for a roadmap; "be more modern" is not.
    confirmed values, and set `phases["02-exclusions"].status` to `"done"` with a
    `completed_at` timestamp. Save `state.json`.
 
-## Phase 4 — Navigation Map Review (runs here, after the subagent)
+## Phase 3 — Navigation Map Review (runs here, after the subagent)
 
-Phase 4's `scan-phase` subagent builds `04-navigation-map.md` as usual (Step 2 above),
+Phase 3's `scan-phase` subagent builds `03-navigation-map.md` as usual (Step 2 above),
 but this phase adds one more, in-conversation step before it counts as done: giving the
 user a chance to trim the Directory Map's `In Scope` column. This is a finer-grained,
 structural complement to the file/pattern exclusions gathered in Phase 2 (Exclusions) —
 every row defaults to `yes`, and any row the user changes to `no` is excluded from every
-phase from Phase 5 onward. Because this review happens in-conversation, Phase 4 can
-never run in parallel with another phase, and Phase 5 must not start until it's resolved.
+phase from Phase 4 onward. Because this review happens in-conversation, Phase 3 can
+never run in parallel with another phase, and Phase 4 must not start until it's resolved.
 
-1. **Status `"awaiting_user_review"`:** tell the user `04-navigation-map.md` was built,
+1. **Status `"awaiting_user_review"`:** tell the user `03-navigation-map.md` was built,
    point them to its Directory Map table, and ask them to edit the `In Scope` column
    (set rows to `no` to exclude them) and tell you when they're done — or to confirm the
    defaults as-is. Then stop; do not proceed further in this turn.
-2. Once the user confirms (with or without edits), set `phases["04-navigation-map"].status`
+2. Once the user confirms (with or without edits), set `phases["03-navigation-map"].status`
    to `"done"` with a `completed_at` timestamp and save `state.json`.
 
 ## Resuming after a context reset

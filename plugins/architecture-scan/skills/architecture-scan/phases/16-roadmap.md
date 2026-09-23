@@ -17,8 +17,8 @@ agentic engineering" pulls test coverage and documentation gaps higher up the li
 if they're not the most severe findings in isolation).
 
 ## Inputs
-All prior phase output files in the scan folder: `02-exclusions.md`, `03-tech-stack.md`,
-`04-navigation-map.md`, `05-subsystems.md`, `06-domains.md`, `07-architecture-style.md`,
+All prior phase output files in the scan folder: `02-exclusions.md`, `03-navigation-map.md`,
+`04-tech-stack.md`, `05-subsystems.md`, `06-domains.md`, `07-architecture-style.md`,
 `08-code-quality.md`, `09-test-coverage.md`, `10-security-posture.md`,
 `11-cicd-maturity.md`, `12-operational-readiness.md`, `13-data-architecture.md`,
 `14-docs-vs-reality.md`, `15-findings.md`, plus `01-goals.md` (the organization's
@@ -44,7 +44,7 @@ wins/medium-term/structural items it promotes, demotes, or reframes).
 State an explicit recommendation: evolve the existing codebase incrementally, rebuild it
 completely (optionally AI-assisted), or a hybrid — evolving some subsystems while
 rebuilding others. Give a per-subsystem recommendation if subsystems differ enough to
-warrant different approaches. Justify the recommendation using Phase 3 (tech stack
+warrant different approaches. Justify the recommendation using Phase 4 (tech stack
 currency), Phase 8 (code quality), and Phase 7 (architecture style) findings — cite
 which of those files' conclusions drove the choice — and state how the goals in
 `01-goals.md` confirmed, tempered, or overrode that technical justification.

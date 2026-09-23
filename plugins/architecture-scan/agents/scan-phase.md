@@ -16,10 +16,10 @@ Follow these rules on every dispatch:
 2. Read exactly the prior-phase output files the instruction file names as inputs.
    Do not read other prior-phase files. Never read or write `state.json` — the
    orchestrator manages phase status, not you.
-3. For every phase after Phase 4 (i.e. Phase 5 onward), read `04-navigation-map.md`
+3. For every phase after Phase 3 (i.e. Phase 4 onward), read `03-navigation-map.md`
    before opening any other source file, and use its Directory Map as the primary
    index for deciding what to ingest for your analysis. This is a hard requirement for
-   every phase beyond Phase 4, not something the instruction file needs to ask for —
+   every phase beyond Phase 3, not something the instruction file needs to ask for —
    it's what keeps scanning cost proportional to what's actually relevant on large
    codebases. Never do an unscoped recursive read of the codebase, and never open a
    directory "just to check" that the navigation map doesn't point you at; every file

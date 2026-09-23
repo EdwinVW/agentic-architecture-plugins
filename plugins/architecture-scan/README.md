@@ -79,7 +79,7 @@ performed and how the scan is kept resumable — see [WORKFLOW.md](WORKFLOW.md).
   explicit recommendation on the best way forward.
 - **Resumable.** A scan can be paused and picked up again later without losing
   progress or repeating work, which keeps large engagements practical.
-- **Token-efficient.** From Phase 5 onward, every phase is required to use the
+- **Token-efficient.** From Phase 4 onward, every phase is required to use the
   navigation map (and its user-confirmed exclusions) to decide what to ingest, instead
   of re-scanning the whole codebase — so cost stays proportional to what's actually
   relevant, even on very large repos.

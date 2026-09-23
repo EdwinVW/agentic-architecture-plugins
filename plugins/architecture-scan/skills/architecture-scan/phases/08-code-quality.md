@@ -7,7 +7,7 @@ static analysis tooling. Sample representative files per subsystem rather than r
 the entire codebase.
 
 ## Inputs
-- `04-navigation-map.md`
+- `03-navigation-map.md`
 - `05-subsystems.md`
 
 ## Output

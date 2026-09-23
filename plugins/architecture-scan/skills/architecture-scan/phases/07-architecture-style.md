@@ -6,7 +6,7 @@ monolith, modular monolith, microservices, event-driven, CQRS, hexagonal/ports-a
 adapters, or a mix. Do not force-fit a single label if the codebase is genuinely mixed.
 
 ## Inputs
-- `04-navigation-map.md`
+- `03-navigation-map.md`
 - `05-subsystems.md`
 - `06-domains.md`
 

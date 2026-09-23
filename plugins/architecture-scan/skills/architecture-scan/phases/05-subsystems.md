@@ -6,8 +6,8 @@ units (services, applications, jobs, libraries published separately) — the str
 building blocks, as opposed to business meaning (that's Phase 6, Domains).
 
 ## Inputs
-- `04-navigation-map.md`
-- `03-tech-stack.md`
+- `03-navigation-map.md`
+- `04-tech-stack.md`
 
 ## Output
 Write `05-subsystems.md` with these sections:
@@ -23,7 +23,7 @@ For each subsystem:
 ### <Subsystem name>
 - **Responsibility:** what it does, one or two sentences
 - **Location:** root path(s) in the codebase
-- **Tech:** which stack elements from Phase 3 it uses
+- **Tech:** which stack elements from Phase 4 it uses
 - **Communicates with:** other subsystems it calls or is called by, and how (HTTP,
   message queue, shared database, shared library import, etc.), with evidence
 

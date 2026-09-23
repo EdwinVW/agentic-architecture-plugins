@@ -6,7 +6,7 @@ meaning-level grouping, independent of subsystem/deployment boundaries. A domain
 span multiple subsystems, or several domains can live inside one subsystem.
 
 ## Inputs
-- `04-navigation-map.md`
+- `03-navigation-map.md`
 - `05-subsystems.md`
 - Any documentation under `docs_path` (read what exists; if `docs_path` has nothing
   domain-relevant, say so rather than fabricating documentation content)

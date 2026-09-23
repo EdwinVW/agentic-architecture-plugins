@@ -1,23 +1,26 @@
-# Phase 3: Technology Stack
+# Phase 4: Technology Stack
 
 ## Goal
 Identify every language, runtime, framework, package manager, and major third-party
 dependency in use in the codebase, broken out per subsystem if the repo contains more
-than one deployable/runnable unit. This is the first analysis phase — no navigation
-map exists yet, so explore the codebase root directly, but stay shallow: look at
+than one deployable/runnable unit. The navigation map from Phase 3 already exists — use
+`03-navigation-map.md` as the primary index for where to look, and only inventory stack
+elements for directories its Directory Map marks `In Scope: yes`. Never do an unscoped
+recursive read of the codebase; every manifest/config/lockfile you open must trace back
+to something the navigation map pointed you at. Stay shallow: look at
 manifest/config/lockfiles and top-level structure rather than reading full source
 files.
 
 ## Inputs
 - `codebase_path` (from state.json, supplied in your dispatch prompt)
 - `scope_exclusions` (from state.json — do not scan these paths)
-- `02-exclusions.md` in the scan folder, for any scope notes
+- `03-navigation-map.md` (primary index — skip any row marked `In Scope: no`)
 
 ## Output
-Write `03-tech-stack.md` with these sections:
+Write `04-tech-stack.md` with these sections:
 
 ```
-# Phase 3: Technology Stack
+# Phase 4: Technology Stack
 
 ## Summary
 <2-4 sentences: overall stack shape — single stack, polyglot, monorepo, etc.>

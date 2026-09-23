@@ -6,9 +6,9 @@ or documentation describing build/deploy process can be found anywhere in scope,
 MUST be explicitly flagged as a gap in this report — never silently omitted.
 
 ## Inputs
-- `04-navigation-map.md` (Build & Deploy Configuration Locations section)
+- `03-navigation-map.md` (Build & Deploy Configuration Locations section)
 - `05-subsystems.md`
-- `03-tech-stack.md`
+- `04-tech-stack.md`
 
 ## Output
 Write `11-cicd-maturity.md` with these sections:

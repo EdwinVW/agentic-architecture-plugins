@@ -5,7 +5,7 @@ Identify data stores in use, schema/migration approach, cross-subsystem data flo
 any visible handling of sensitive or personal data (PII).
 
 ## Inputs
-- `04-navigation-map.md`
+- `03-navigation-map.md`
 - `05-subsystems.md`
 - `06-domains.md`
 
