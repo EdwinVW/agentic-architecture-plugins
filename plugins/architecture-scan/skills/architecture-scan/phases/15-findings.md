@@ -25,9 +25,19 @@ Lead with this section. Pull every "Positive Observations" entry from prior phas
 into one consolidated, de-duplicated list, grouped by theme (architecture, code
 quality, testing, security, operations, data). Each item cites its source phase file.
 
+## Summary of Findings
+A table listing every numbered finding from Risks & Issues and Gaps below, ordered by
+severity (Critical, High, Medium, Low), most critical first. Columns: `#` (the finding
+number, e.g. F1), `Finding` (one-line summary), `Severity`, `Type` (Risk/Issue or Gap).
+This table is a navigational index — the detailed entry for each number follows in the
+sections below.
+
 ## Risks & Issues
 All findings from prior phases, consolidated, de-duplicated, and ordered by severity
-(Critical, High, Medium, Low). Each item:
+(Critical, High, Medium, Low). Assign each item a unique finding number (`F1`, `F2`,
+...) in that same severity order — these numbers are stable identifiers for this
+report and must match the Summary of Findings table above. Each item:
+- **Finding #:** (e.g. `F1`)
 - **Finding:**
 - **Severity:**
 - **Evidence:** (path:line, carried over from the source phase file)
@@ -36,7 +46,12 @@ All findings from prior phases, consolidated, de-duplicated, and ordered by seve
 ## Gaps
 Explicit gaps called out by prior phases (missing CI/CD, missing tests, missing
 documentation, missing observability) — list separately from Risks & Issues since a
-gap is an absence, not a defect in something that exists.
+gap is an absence, not a defect in something that exists. Continue the finding-number
+sequence from Risks & Issues (do not restart at F1), so every gap also has a unique
+number that can be cited from other phases. Each item:
+- **Finding #:** (e.g. `F7`)
+- **Gap:**
+- **Source:** which phase file this came from
 ```
 
 ## Evidence Rules
@@ -46,3 +61,8 @@ no prior phase captured.
 
 Any claim that cannot be backed by a `path:line` citation must be explicitly marked
 `(inference)`.
+
+Finding numbers assigned in this phase (`F1`, `F2`, ...) are the stable identifiers for
+this report. Any later phase that references a specific finding or gap from
+`15-findings.md` must cite it by this finding number, not just by the phase file it
+originated from.

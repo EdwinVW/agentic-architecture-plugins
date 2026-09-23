@@ -50,9 +50,10 @@ which of those files' conclusions drove the choice — and state how the goals i
 `01-goals.md` confirmed, tempered, or overrode that technical justification.
 
 ## Quick Wins (low effort, meaningful impact)
-Numbered list. Each item references the risk/gap it addresses (from
-15-findings.md), gives a concrete next step, and notes which stated goal(s) it serves
-(or "not goal-driven" if it's included purely on technical merit).
+Numbered list. Each item references the risk/gap it addresses by its finding number
+(e.g. "Addresses F3, from 15-findings.md"), gives a concrete next step, and notes
+which stated goal(s) it serves (or "not goal-driven" if it's included purely on
+technical merit).
 
 ## Medium-Term (requires planning, moderate effort)
 Same structure as Quick Wins.
