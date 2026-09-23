@@ -29,12 +29,26 @@ definition, not something each phase instruction file has to ask for separately 
 
 ## The 16 phases
 
-Phases 1 and 2 run in the orchestrating conversation itself, because they need to
-interact with the user — Phase 1 to gather modernization goals, Phase 2 to confirm
-file/pattern exclusions — before any codebase scanning starts. Every other phase is a
-`scan-phase` subagent dispatch, except that Phase 3 adds a short in-conversation review
-step of its own after its subagent runs (see below) — the scan pauses there for the user
-to confirm the navigation map's scope before Phase 4 can start.
+Unlike every other phase, Phases 1 and 2 have no instruction file under
+`skills/architecture-scan/phases/` — their logic lives directly in
+`skills/architecture-scan/SKILL.md`. This is deliberate, not an oversight:
+
+- Both phases are pure user-interaction turns (gathering goals, confirming
+  exclusions) with no codebase ingestion at all, so there is nothing for a
+  `scan-phase` subagent's scoped-ingestion machinery to do — dispatching a
+  subagent just to ask the user two questions would add a round trip for no
+  benefit.
+- Dispatching a fresh subagent per phase (as Phases 3–16 do) exists specifically
+  to keep large codebase reads out of the orchestrator's context. Phases 1 and 2
+  never touch the codebase, so that isolation buys nothing here — running them
+  inline is both simpler and cheaper.
+- `state.json` doesn't exist until Phase 2 confirms `codebase_path`, `docs_path`,
+  and `scope_exclusions` (see "Resumability" below), so there is no scan folder
+  yet for a subagent to write phase output into even if one were dispatched.
+
+Every phase from 3 onward reads or writes files under the scan folder and/or the
+codebase, which is exactly the kind of work the generic `scan-phase` subagent and
+its per-phase instruction file are built for.
 
 ```mermaid
 flowchart TD
