@@ -5,7 +5,7 @@ A Claude Code plugin marketplace. It bundles skills and agents useful for IT arc
 ## Adding this marketplace
 
 ```
-/plugin marketplace add https://github.com/EdwinVW/agentic-architecture-plugins
+/plugin marketplace add EdwinVW/agentic-architecture-plugins
 ```
 
 Once added, list and install available plugins with `/plugin`, or install one
@@ -31,7 +31,7 @@ Contributions are welcome. To add or improve a plugin:
 
 1. Fork or branch from `main`.
 2. Add your plugin under `plugins/<plugin-name>/`, following the structure of an existing plugin (e.g. [architecture-scan](plugins/architecture-scan/README.md)).
-3. Include a `README.md` in your plugin folder describing what it does and how to use it.
+3. Include a `README.md` in your plugin folder describing what it does and how to use it (including release notes).
 4. Test your plugin locally by adding this repository as a marketplace (see above) and installing it.
 5. Register the plugin in the marketplace file (`/.claude-plugin/marketplace.json`).
 5. Add the plugin to the main `/README.md` file under the "Available plugins" section.
