@@ -12,19 +12,46 @@ phase output exists yet, so explore the codebase root directly.
 - `scope_exclusions` (from state.json — do not scan these paths)
 - `02-exclusions.md` in the scan folder, for any scope notes
 
-## Output
+## Step 1 — Exhaustive listing (do this before anything else)
+
+Pattern-based exploration (globbing for `*.cs`, following `.sln` → `.csproj` →
+`Program.cs`, etc.) is biased toward source code and will silently skip directories
+that hold no code — deployment manifests, infra config, database init scripts, ops
+scripts. Those directories matter just as much to the Directory Map as source
+directories do, so they must not depend on being *found* by a code-oriented search.
+
+Before building the Directory Map:
+
+1. Run a non-recursive directory listing (e.g. `ls`, or `find <path> -maxdepth 1`) of
+   `codebase_path` itself, and of every immediate subdirectory that itself contains
+   further subdirectories (e.g. `src/`).
+2. Record every entry returned, excluding only entries matched by `scope_exclusions`.
+3. Do this regardless of file type or extension — a directory containing only YAML,
+   SQL, `.conf`, or shell/PowerShell scripts is just as significant as one containing
+   `.cs` files, and must be recorded at this step. Do not filter by "looks like source
+   code."
+4. If a directory turns out to be empty or has no distinct purpose beyond being a
+   mount point/placeholder, still record it — it gets a one-line note in the Directory
+   Map (see Step 2), it does not get silently dropped.
+
+## Step 2 — Directory Map
+
 Write `03-navigation-map.md` with these sections:
 
 ```
 # Phase 3: Navigation Map
 
 ## Directory Map
-A table of significant directories (skip excluded paths, skip directories with no
-distinct purpose e.g. deeply nested generated code). One row per significant directory,
-with a plain-language purpose summary. Every row's `In Scope` column defaults to `yes` —
-this column exists so the user can mark rows `no` after the table is built, to exclude
-that part of the codebase from every subsequent phase. Never write `no` into this
-column yourself; you always default every row to `yes`.
+A table of significant directories (skip excluded paths). One row per significant
+directory, with a plain-language purpose summary. Every row's `In Scope` column
+defaults to `yes` — this column exists so the user can mark rows `no` after the table
+is built, to exclude that part of the codebase from every subsequent phase. Never write
+`no` into this column yourself; you always default every row to `yes`.
+
+Every directory recorded in Step 1 must appear as a row here, UNLESS it is deeply
+nested generated code (e.g. `bin/`, `obj/`, build output) — in which case note its
+parent directory's row as covering it rather than adding a separate row, and say so in
+one line. Do not drop a Step-1 directory from the table silently for any other reason.
 
 | Path | Purpose | In Scope |
 |---|---|---|
@@ -47,6 +74,19 @@ Anything you noticed while mapping that later phases should specifically follow 
 (e.g. "this repo has two independent top-level app directories — Phase 5 should treat
 them as separate subsystems").
 ```
+
+## Step 3 — Self-check (do this before finishing)
+
+Cross-check every entry recorded in Step 1 against the Directory Map you just wrote:
+every non-excluded entry must either be its own row, or be explicitly covered by a
+parent row per the generated-code exception in Step 2. If anything from Step 1 is
+missing from the table, add it before finishing this phase.
+
+This same rule applies to any claim of absence you write elsewhere in the file (e.g.
+"no CI config found," "no deployment manifests found"). Before writing such a claim,
+confirm it against your Step 1 listing — if a directory or file matching that claim
+does exist in the listing, the claim is false; describe what you actually found
+instead.
 
 ## Evidence Rules
 Every directory/file listed must be a path that actually exists in `codebase_path` —
