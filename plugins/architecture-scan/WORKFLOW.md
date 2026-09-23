@@ -38,22 +38,39 @@ to confirm the navigation map's scope before Phase 4 can start.
 
 ```mermaid
 flowchart TD
-    P1["Phase 1 — Modernization Goals<br/>(runs in-conversation)"] --> P2["Phase 2 — Exclusions<br/>(runs in-conversation)"]
-    P2 --> P3["Phase 3 — Navigation Map<br/>(+ in-conversation scope review)"]
-    P3 --> P4["Phase 4 — Tech Stack"]
-    P4 --> P5["Phase 5 — Subsystems"]
-    P5 --> P6["Phase 6 — Domains"]
-    P6 --> P7["Phase 7 — Architecture Style"]
-    P7 --> P8["Phase 8 — Code Quality"]
-    P8 --> P9["Phase 9 — Test Coverage"]
-    P9 --> P10["Phase 10 — Security Posture"]
-    P10 --> P11["Phase 11 — CI/CD Maturity"]
-    P11 --> P12["Phase 12 — Operational Readiness"]
-    P12 --> P13["Phase 13 — Data Architecture"]
-    P13 --> P14["Phase 14 — Docs vs. Reality"]
-    P14 --> P15["Phase 15 — Findings"]
-    P15 --> P16["Phase 16 — Upgrade Roadmap"]
+    U1(["User input:<br/>modernization goals"]) --> P1["Phase 1 — Modernization Goals<br/>(in-conversation)"]
+    P1 --> U2(["User input:<br/>codebase/docs path,<br/>file exclusions"])
+    U2 --> P2["Phase 2 — Exclusions<br/>(in-conversation)"]
+    P2 --> P3["Phase 3 — Navigation Map<br/>(subagent)"]
+    P3 --> U3(["User input:<br/>confirm/edit<br/>navigation map scope"])
+    U3 --> P4
+
+    subgraph SUBAGENTS["Phases 4–16 — scan-phase subagent, one dispatch per phase"]
+        direction TD
+        P4["Phase 4 — Tech Stack"] --> P5["Phase 5 — Subsystems"]
+        P5 --> P6["Phase 6 — Domains"]
+        P6 --> P7["Phase 7 — Architecture Style"]
+        P7 --> P8["Phase 8 — Code Quality"]
+        P8 --> P9["Phase 9 — Test Coverage"]
+        P9 --> P10["Phase 10 — Security Posture"]
+        P10 --> P11["Phase 11 — CI/CD Maturity"]
+        P11 --> P12["Phase 12 — Operational Readiness"]
+        P12 --> P13["Phase 13 — Data Architecture"]
+        P13 --> P14["Phase 14 — Docs vs. Reality"]
+        P14 --> P15["Phase 15 — Findings"]
+        P15 --> P16["Phase 16 — Upgrade Roadmap"]
+    end
+
+    classDef userInput fill:#fff3cd,stroke:#b38600,stroke-width:1px;
+    classDef conversation fill:#d4edda,stroke:#2e7d32,stroke-width:1px;
+    class U1,U2,U3 userInput;
+    class P1,P2 conversation;
 ```
+
+Diamond-free callouts (yellow) mark the three points where the scan pauses for
+user input: gathering modernization goals before Phase 1, confirming
+exclusions before Phase 2, and reviewing the navigation map's `In Scope`
+column after Phase 3. Every phase from 4 through 16 runs unattended.
 
 | # | Phase | Goal | Reads | Writes |
 |---|---|---|---|---|
@@ -104,23 +121,44 @@ one markdown file per phase plus `state.json`.
 ```json
 {
   "scan_folder": "Scan-2026-09-22",
+  "created": "2026-09-22T06:00:00Z",
   "codebase_path": "/absolute/path/to/customer/repo",
   "docs_path": "/absolute/path/to/customer/docs",
   "scope_exclusions": ["node_modules", "vendor", "*.generated.cs"],
   "phases": {
-    "01-goals": { "status": "done" },
-    "02-exclusions": { "status": "done" },
-    "03-navigation-map": { "status": "pending" }
+    "01-goals": { "status": "done", "completed_at": "2026-09-22T06:05:00Z" },
+    "02-exclusions": { "status": "done", "completed_at": "2026-09-22T06:07:00Z" },
+    "03-navigation-map": { "status": "awaiting_user_review" },
+    "04-tech-stack": { "status": "pending" },
+    "05-subsystems": { "status": "pending" },
+    "06-domains": { "status": "pending" },
+    "07-architecture-style": { "status": "pending" },
+    "08-code-quality": { "status": "pending" },
+    "09-test-coverage": { "status": "pending" },
+    "10-security-posture": { "status": "pending" },
+    "11-cicd-maturity": { "status": "pending" },
+    "12-operational-readiness": { "status": "pending" },
+    "13-data-architecture": { "status": "pending" },
+    "14-docs-vs-reality": { "status": "pending" },
+    "15-findings": { "status": "pending" },
+    "16-roadmap": { "status": "pending" }
   }
 }
 ```
 
-Each phase's status moves through `pending → in_progress → done` (or `failed`, with an
-`error` field). Phase completion is atomic and phase-level: there's no partial credit
-within a phase, so a crash or interruption mid-phase just means that one phase re-runs
-from scratch. Phase 3 has one extra status, `awaiting_user_review`, between its subagent
-finishing and `done` — it sits there until the user confirms (or edits) the navigation
-map's `In Scope` column, and no later phase is dispatched while it's in that state.
+`scan_folder`, `created`, `codebase_path`, `docs_path`, and `scope_exclusions` are set
+once the folder is created and Phase 2 confirms them (they start out `null`); every
+entry under `phases` starts as `{ "status": "pending" }` for all 16 phases. A phase
+moves to `"done"` with a `completed_at` timestamp on success, or to `"failed"` with an
+`error` field on failure — phase completion is atomic and phase-level, so a crash or
+interruption mid-phase just means that one phase re-runs from scratch. Two phases use
+extra in-between statuses of their own: Phase 1 moves through
+`pending → awaiting_user_fill → awaiting_clarity_review → done` while the user fills in
+and then reviews the clarity of their modernization goals, and Phase 3 sits in
+`awaiting_user_review` between its subagent finishing and `done`, until the user
+confirms (or edits) the navigation map's `In Scope` column. No later phase is dispatched
+while a phase is in one of these in-between states. Only the orchestrating skill ever
+reads or writes `state.json` — the `scan-phase` subagent never touches it.
 
 Because `state.json` is the single source of truth for progress, the scan survives a
 cleared context window or a restarted session with no loss of work: re-invoking the
