@@ -3,7 +3,8 @@
 ## Goal
 Identify the distinct subsystems in the codebase: independently deployable or runnable
 units (services, applications, jobs, libraries published separately) — the structural
-building blocks, as opposed to business meaning (that's Phase 6, Domains).
+building blocks, as opposed to business meaning (that's Phase 6, Domains) or how they
+communicate (that's Phase 7, Architecture and Integrations).
 
 ## Inputs
 - `03-navigation-map.md`
@@ -24,8 +25,6 @@ For each subsystem:
 - **Responsibility:** what it does, one or two sentences
 - **Location:** root path(s) in the codebase
 - **Tech:** which stack elements from Phase 4 it uses
-- **Communicates with:** other subsystems it calls or is called by, and how (HTTP,
-  message queue, shared database, shared library import, etc.), with evidence
 
 ## Uncertain Boundaries
 Note any case where subsystem boundaries were ambiguous (e.g. a shared library that
@@ -35,8 +34,6 @@ might be its own subsystem or might just be internal utility code) and how you d
 ## Evidence Rules
 Every subsystem must cite the navigation-map entries or specific files that justify
 treating it as a separate unit (its own manifest/build file, its own entry point, its
-own deployment config). Communication between subsystems must cite the specific code
-(`path:line`) that makes the call, publishes/consumes the message, or shares the schema
-— not just "these seem related."
+own deployment config).
 
 Any claim that cannot be backed by a `path:line` citation must be explicitly marked `(inference)`.

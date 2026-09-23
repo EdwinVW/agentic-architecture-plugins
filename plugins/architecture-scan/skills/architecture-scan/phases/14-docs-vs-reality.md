@@ -9,7 +9,7 @@ corresponding documentation at all.
 ## Inputs
 - Documentation under `docs_path`
 - `03-navigation-map.md`, `04-tech-stack.md`, `05-subsystems.md`, `06-domains.md`,
-  `07-architecture-style.md`, `08-code-quality.md`, `09-test-coverage.md`,
+  `07-architecture-and-integrations.md`, `08-code-quality.md`, `09-test-coverage.md`,
   `10-security-posture.md`, `11-cicd-maturity.md`, `12-operational-readiness.md`,
   `13-data-architecture.md`
 

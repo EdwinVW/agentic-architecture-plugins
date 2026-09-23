@@ -88,6 +88,7 @@ performed and how the scan is kept resumable — see [WORKFLOW.md](WORKFLOW.md).
 
 | Version | Changes |
 |---|---|
+| 1.5.0 | Phase 5 (Subsystems) now only identifies subsystems; it no longer describes how they communicate. That moved into Phase 7, renamed from "Architecture Style" to "Architecture and Integrations", which now covers both architecture style and cross-subsystem communication/integrations (with the system diagram). |
 | 1.4.0 | It's now a hard requirement, enforced directly in the `scan-phase` agent definition, that every phase from Phase 5 onward uses the Phase 4 navigation map as the primary index for what to ingest from the codebase, and never reads anything under a directory the user marked `In Scope: no`. Previously this was only followed when a phase's own instruction file asked for it. |
 | 1.3.0 | Phase 15's findings (Risks & Issues, and Gaps) are now each assigned a unique finding number, with a summary table (ordered most critical first) added above the detailed list. Later phases, including the roadmap (Phase 16), now cite findings by this number instead of only by source phase file. |
 | 1.2.0 | Phase 4's Directory Map is now a table with an `In Scope` column (default `yes`); the scan pauses after Phase 4 for the user to review and exclude directories before Phase 5 starts. Excluded directories are skipped by every later phase, as a finer-grained complement to Phase 2's file/pattern exclusions. Phase 2 (formerly "Scoping") is renamed "Exclusions" to reflect that narrower role. |

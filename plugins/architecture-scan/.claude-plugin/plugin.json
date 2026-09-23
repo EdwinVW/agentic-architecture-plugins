@@ -1,7 +1,7 @@
 {
   "name": "architecture-scan",
   "description": "Generic, resumable architecture/codebase assessment scan. Produces evidence-based findings and an upgrade roadmap for any codebase, in any technology.",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "author": {
     "name": "Edwin van Wijk",
     "email": "edwinvw@gmail.com"

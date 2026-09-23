@@ -31,7 +31,7 @@ Look in the current working directory for folders matching `Scan-*`.
     "04-tech-stack": { "status": "pending" },
     "05-subsystems": { "status": "pending" },
     "06-domains": { "status": "pending" },
-    "07-architecture-style": { "status": "pending" },
+    "07-architecture-and-integrations": { "status": "pending" },
     "08-code-quality": { "status": "pending" },
     "09-test-coverage": { "status": "pending" },
     "10-security-posture": { "status": "pending" },

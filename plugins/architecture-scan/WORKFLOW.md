@@ -63,7 +63,7 @@ flowchart TD
         direction TD
         P4["Phase 4 — Tech Stack"] --> P5["Phase 5 — Subsystems"]
         P5 --> P6["Phase 6 — Domains"]
-        P6 --> P7["Phase 7 — Architecture Style"]
+        P6 --> P7["Phase 7 — Architecture and Integrations"]
         P7 --> P8["Phase 8 — Code Quality"]
         P8 --> P9["Phase 9 — Test Coverage"]
         P9 --> P10["Phase 10 — Security Posture"]
@@ -94,7 +94,7 @@ column after Phase 3. Every phase from 4 through 16 runs unattended.
 | 4 | Tech Stack | Identify every language, runtime, framework, package manager, and major dependency in use, per subsystem if the repo is polyglot, scoped to the directories the navigation map marked in scope. | Nav map | `04-tech-stack.md` |
 | 5 | Subsystems | Identify independently deployable/runnable units — the structural building blocks. | Nav map, tech stack | `05-subsystems.md` |
 | 6 | Domains | Identify business/functional domains, independent of subsystem boundaries. | Nav map, subsystems, provided docs | `06-domains.md` |
-| 7 | Architecture Style | Determine the architecture style(s) in use, per subsystem and overall, with a system diagram. | Nav map, subsystems, domains | `07-architecture-style.md` |
+| 7 | Architecture and Integrations | Determine the architecture style(s) in use, per subsystem and overall, and how subsystems communicate/integrate, with a system diagram. | Nav map, subsystems, domains | `07-architecture-and-integrations.md` |
 | 8 | Code Quality | Assess consistency, complexity, duplication, and linting/static-analysis presence. | Nav map, subsystems | `08-code-quality.md` |
 | 9 | Test Coverage | Determine whether automated tests exist, what kind, and their apparent scope. | Tech stack, nav map, code quality | `09-test-coverage.md` |
 | 10 | Security Posture | Identify secrets, weak auth/authz, and other risks visible from static inspection. | Nav map, tech stack, subsystems | `10-security-posture.md` |
@@ -146,7 +146,7 @@ one markdown file per phase plus `state.json`.
     "04-tech-stack": { "status": "pending" },
     "05-subsystems": { "status": "pending" },
     "06-domains": { "status": "pending" },
-    "07-architecture-style": { "status": "pending" },
+    "07-architecture-and-integrations": { "status": "pending" },
     "08-code-quality": { "status": "pending" },
     "09-test-coverage": { "status": "pending" },
     "10-security-posture": { "status": "pending" },
