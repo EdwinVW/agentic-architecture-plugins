@@ -200,3 +200,5 @@ truth for progress, no conversation history is required to continue correctly.
 - Maintain an up-to-date `state.json` to track progress and decisions.
 - Respect exclusions and scope limitations defined by the user at all times.
 - Always order lists of findings based on their severity (from most severe to least severe).
+- Use the information from former phases as much as possible (to save tokens). But if more detailed information is required in a certain phase, re-scan something or ask the user to clarify. Document why in the results.
+
