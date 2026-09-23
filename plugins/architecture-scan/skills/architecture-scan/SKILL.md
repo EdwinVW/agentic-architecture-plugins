@@ -194,3 +194,9 @@ never run in parallel with another phase, and Phase 4 must not start until it's 
 
 Re-invoking this skill re-enters at Step 1. Since `state.json` is the single source of
 truth for progress, no conversation history is required to continue correctly.
+
+## Rules
+
+- Maintain an up-to-date `state.json` to track progress and decisions.
+- Respect exclusions and scope limitations defined by the user at all times.
+- Always order lists of findings based on their severity (from most severe to least severe).
