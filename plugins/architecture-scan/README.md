@@ -12,15 +12,15 @@ adapts its questions to it.
 
 This directory is a self-contained Claude Code plugin — everything needed to run a
 scan (the `architecture-scan` skill, the `scan-phase` subagent, and the 14 phase
-instruction files), with no extra project setup required. Add it as a local plugin
-from Claude Code:
+instruction files), with no extra project setup required. Install it using the 
+following commands:
 
 ```
-/plugin marketplace add https://github.com/EdwinVW/agentic-architecture-plugins
+/plugin marketplace add EdwinVW/agentic-architecture-plugins
 /plugin install architecture-scan@agentic-architecture-plugins
 ```
 
-installed, invoke it in any project with `/architecture-scan` (or by describing what
+Once installed, invoke it in any project with `/architecture-scan` (or by describing what
 you want, e.g. "scan this codebase's architecture").
 
 ## What you get
