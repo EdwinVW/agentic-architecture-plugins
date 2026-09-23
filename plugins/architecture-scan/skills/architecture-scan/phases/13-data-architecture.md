@@ -41,5 +41,3 @@ access controls around sensitive data.
 Every data store must cite the connection/config file or ORM/migration file that
 defines it. Cross-subsystem flow claims must cite the specific code on both ends where
 possible (writer and reader), not just an assumption based on naming similarity.
-
-Any claim that cannot be backed by a `path:line` citation must be explicitly marked `(inference)`.

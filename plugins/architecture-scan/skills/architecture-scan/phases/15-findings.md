@@ -59,9 +59,6 @@ Every item must be traceable to a specific prior phase file (cite it by filename
 through that file, to a `path:line` in the codebase. Do not introduce new findings that
 no prior phase captured.
 
-Any claim that cannot be backed by a `path:line` citation must be explicitly marked
-`(inference)`.
-
 Finding numbers assigned in this phase (`F1`, `F2`, ...) are the stable identifiers for
 this report. Any later phase that references a specific finding or gap from
 `15-findings.md` must cite it by this finding number, not just by the phase file it

@@ -100,10 +100,9 @@ Repeat until every key in `phases` is `"done"`, or a phase fails:
 ## Phase 1 — Modernization Goals (runs here, not as a subagent)
 
 Phase 16's roadmap must weigh its recommendations against the organization's actual
-modernization goals, not just technical findings. Gathering those goals requires
-interacting with the user, so it happens here in the orchestrator conversation, before
-any codebase scanning starts — the `16-roadmap` subagent itself is non-interactive and
-only reads/writes files.
+modernization goals, not just technical findings. Gathering those goals needs user
+interaction, so it happens here, before any codebase scanning starts — the
+`16-roadmap` subagent itself is non-interactive and only reads/writes files.
 
 This phase's status moves through `pending` → `awaiting_user_fill` →
 `awaiting_clarity_review` → `done`, rather than the simple pending/done other phases
@@ -176,12 +175,12 @@ useful input for a roadmap; "be more modern" is not.
 ## Phase 3 — Navigation Map Review (runs here, after the subagent)
 
 Phase 3's `scan-phase` subagent builds `03-navigation-map.md` as usual (Step 2 above),
-but this phase adds one more, in-conversation step before it counts as done: giving the
-user a chance to trim the Directory Map's `In Scope` column. This is a finer-grained,
-structural complement to the file/pattern exclusions gathered in Phase 2 (Exclusions) —
-every row defaults to `yes`, and any row the user changes to `no` is excluded from every
-phase from Phase 4 onward. Because this review happens in-conversation, Phase 3 can
-never run in parallel with another phase, and Phase 4 must not start until it's resolved.
+but this phase adds one more, in-conversation step before it counts as done: letting the
+user trim the Directory Map's `In Scope` column — a finer-grained, structural complement
+to the file/pattern exclusions gathered in Phase 2. Every row defaults to `yes`; any row
+the user sets to `no` is excluded from every phase from Phase 4 onward. Because this
+review happens in-conversation, Phase 3 can never run in parallel with another phase,
+and Phase 4 must not start until it's resolved.
 
 1. **Status `"awaiting_user_review"`:** tell the user `03-navigation-map.md` was built,
    point them to its Directory Map table, and ask them to edit the `In Scope` column

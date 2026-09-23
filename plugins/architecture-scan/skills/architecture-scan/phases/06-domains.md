@@ -39,6 +39,3 @@ Every domain-to-code mapping must cite specific `path:line` locations from the
 navigation map or source files — not just a directory name. If a domain is asserted
 purely from documentation with no corresponding code found, mark it `(inference)`
 rather than presenting it as confirmed.
-
-Any claim that cannot be backed by a `path:line` citation must be explicitly marked
-`(inference)`.

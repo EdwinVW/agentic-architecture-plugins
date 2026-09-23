@@ -49,5 +49,3 @@ Every style label and every communication link must cite the specific structural
 evidence (`path:line` or directory structure from the nav map) that supports it — not
 just a vibe. If a codebase claims a style in its documentation that the code doesn't
 support, note the mismatch (feeds Phase 14).
-
-Any claim that cannot be backed by a `path:line` citation must be explicitly marked `(inference)`.

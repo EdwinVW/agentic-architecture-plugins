@@ -36,5 +36,3 @@ Well-tested areas, good test structure/naming, useful test utilities/fixtures fo
 Every row in the Test Inventory must cite the actual test file(s) or directory found.
 "No tests found" for a subsystem must state what was checked (directory searched,
 naming conventions tried) so a reader can trust the negative finding.
-
-Any claim that cannot be backed by a `path:line` citation must be explicitly marked `(inference)`.

@@ -35,5 +35,3 @@ might be its own subsystem or might just be internal utility code) and how you d
 Every subsystem must cite the navigation-map entries or specific files that justify
 treating it as a separate unit (its own manifest/build file, its own entry point, its
 own deployment config).
-
-Any claim that cannot be backed by a `path:line` citation must be explicitly marked `(inference)`.

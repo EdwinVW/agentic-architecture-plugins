@@ -72,6 +72,3 @@ through that file, to a `path:line` in the codebase. Do not introduce new findin
 no prior phase captured. The exception is `01-goals.md`: cite it by filename for goal
 claims, but it needs no `path:line` — it's the organization's input, not a codebase
 observation.
-
-Any claim that cannot be backed by a `path:line` citation must be explicitly marked
-`(inference)`.

@@ -75,5 +75,3 @@ A "NONE FOUND" conclusion must state what locations were checked (standard CI co
 paths for the detected tech stack, plus anything the navigation map flagged) so the gap
 is verifiable, not just asserted. This applies equally to every Security Gates entry —
 "none found" still requires stating what was checked.
-
-Any claim that cannot be backed by a `path:line` citation must be explicitly marked `(inference)`.

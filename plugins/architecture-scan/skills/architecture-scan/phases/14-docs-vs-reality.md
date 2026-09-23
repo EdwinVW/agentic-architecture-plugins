@@ -45,5 +45,3 @@ Every "Contradicted or Stale" row must cite both the specific documentation loca
 and the specific prior-phase file/finding that contradicts it. Do not flag a doc as
 stale based on your own assumption about what "should" be true — only based on what an
 earlier phase actually found and cited.
-
-Any claim that cannot be backed by a `path:line` citation must be explicitly marked `(inference)`.

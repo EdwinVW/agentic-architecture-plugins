@@ -38,5 +38,3 @@ checks, useful metrics instrumentation.
 Every "yes" in the table needs `path:line` evidence (a logging call, a metrics
 instrumentation library import and its usage, a health-check route definition). Every
 "NONE FOUND" must state what was checked.
-
-Any claim that cannot be backed by a `path:line` citation must be explicitly marked `(inference)`.

@@ -44,5 +44,3 @@ Every finding needs `path:line`. Do not claim a vulnerability exists in a specif
 dependency version without citing the manifest/lockfile line that pins that version —
 if you can't verify the exact version, say so and flag it as an open question rather
 than asserting a CVE.
-
-Any claim that cannot be backed by a `path:line` citation must be explicitly marked `(inference)`.

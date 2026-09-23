@@ -38,5 +38,3 @@ positives — capture them here, don't only hunt for problems.
 Every finding needs `path:line` (or a line range). For a finding that describes a
 pattern repeated across many files, cite at least three representative locations
 rather than a single example generalized without support.
-
-Any claim that cannot be backed by a `path:line` citation must be explicitly marked `(inference)`.
