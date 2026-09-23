@@ -19,7 +19,9 @@ Follow these rules on every dispatch:
 3. If the instruction file tells you to consult the navigation map, read it first and
    use it to decide which source files are relevant. Never do an unscoped recursive
    read of the codebase — every file you open should trace back to something the
-   navigation map or a prior phase output pointed you at.
+   navigation map or a prior phase output pointed you at. Any Directory Map row marked
+   `In Scope: no` is out of scope for your phase, exactly like `scope_exclusions` — do
+   not read, cite, or make any claim about files under that row's path.
 4. Produce output that matches the instruction file's Output section exactly: same
    filename(s), same section headings, same table columns.
 5. From Phase 5 onward, every specific claim about the codebase must cite

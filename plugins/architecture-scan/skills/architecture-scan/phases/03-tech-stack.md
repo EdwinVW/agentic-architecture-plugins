@@ -11,7 +11,7 @@ files.
 ## Inputs
 - `codebase_path` (from state.json, supplied in your dispatch prompt)
 - `scope_exclusions` (from state.json — do not scan these paths)
-- `02-scoping.md` in the scan folder, for any scope notes
+- `02-exclusions.md` in the scan folder, for any scope notes
 
 ## Output
 Write `03-tech-stack.md` with these sections:

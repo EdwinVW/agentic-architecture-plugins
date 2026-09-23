@@ -13,7 +13,7 @@ here runs inside Claude Code itself.
 
 | Component | Location | Role |
 |---|---|---|
-| **`architecture-scan` skill** | `skills/architecture-scan/SKILL.md` | The orchestrator. Runs Phase 1 (Modernization Goals) and Phase 2 (Scoping) directly, then drives a control loop that dispatches one phase at a time and tracks progress in `state.json`. |
+| **`architecture-scan` skill** | `skills/architecture-scan/SKILL.md` | The orchestrator. Runs Phase 1 (Modernization Goals) and Phase 2 (Exclusions) directly, then drives a control loop that dispatches one phase at a time and tracks progress in `state.json`. Also handles Phase 4's in-conversation navigation-map review step after its subagent runs. |
 | **`scan-phase` subagent** | `agents/scan-phase.md` | A single generic worker, dispatched fresh for every phase (3–16). It reads one phase instruction file, does the work that file describes, and writes that phase's output file(s). It never touches `state.json` and never dispatches subagents of its own. |
 | **Phase instruction files** | `skills/architecture-scan/phases/*.md` | One file per subagent-run phase (14 files), each defining that phase's goal, required inputs, output template, and evidence rules. This is where the actual "what to look for" logic lives — adding, removing, or tuning a phase means editing one of these files, never the skill or the subagent. |
 
@@ -24,15 +24,17 @@ scan history. This is also what makes the scan affordable on large codebases.
 ## The 16 phases
 
 Phases 1 and 2 run in the orchestrating conversation itself, because they need to
-interact with the user — Phase 1 to gather modernization goals, Phase 2 to confirm scope
-— before any codebase scanning starts. Every other phase is a `scan-phase` subagent
-dispatch.
+interact with the user — Phase 1 to gather modernization goals, Phase 2 to confirm
+file/pattern exclusions — before any codebase scanning starts. Every other phase is a
+`scan-phase` subagent dispatch, except that Phase 4 adds a short in-conversation review
+step of its own after its subagent runs (see below) — the scan pauses there for the user
+to confirm the navigation map's scope before Phase 5 can start.
 
 ```mermaid
 flowchart TD
-    P1["Phase 1 — Modernization Goals<br/>(runs in-conversation)"] --> P2["Phase 2 — Scoping<br/>(runs in-conversation)"]
+    P1["Phase 1 — Modernization Goals<br/>(runs in-conversation)"] --> P2["Phase 2 — Exclusions<br/>(runs in-conversation)"]
     P2 --> P3["Phase 3 — Tech Stack"]
-    P3 --> P4["Phase 4 — Navigation Map"]
+    P3 --> P4["Phase 4 — Navigation Map<br/>(+ in-conversation scope review)"]
     P4 --> P5["Phase 5 — Subsystems"]
     P5 --> P6["Phase 6 — Domains"]
     P6 --> P7["Phase 7 — Architecture Style"]
@@ -50,9 +52,9 @@ flowchart TD
 | # | Phase | Goal | Reads | Writes |
 |---|---|---|---|---|
 | 1 | Modernization Goals | Gather the organization's actual modernization goals from the user, up front, so later trade-offs can be weighed against them. | User input | `01-goals.md`, `state.json` |
-| 2 | Scoping | Confirm codebase path, docs path, and exclusions with the user before spending any tokens on scanning. | User input, working directory | `02-scoping.md`, `state.json` |
+| 2 | Exclusions | Confirm codebase path, docs path, and coarse file/pattern exclusions with the user before spending any tokens on scanning. | User input, working directory | `02-exclusions.md`, `state.json` |
 | 3 | Tech Stack | Identify every language, runtime, framework, package manager, and major dependency in use, per subsystem if the repo is polyglot. | Codebase root directly (no nav map exists yet) | `03-tech-stack.md` |
-| 4 | Navigation Map | Build the index every later phase uses instead of re-exploring the codebase — a directory tree with purpose summaries, key entry points, and build/deploy config locations. | Codebase root, `03-tech-stack.md` | `04-navigation-map.md` |
+| 4 | Navigation Map | Build the index every later phase uses instead of re-exploring the codebase — a directory table (with an `In Scope` column) with purpose summaries, key entry points, and build/deploy config locations. Pauses in-conversation after the subagent runs so the user can mark directories out of scope before Phase 5 starts. | Codebase root, `03-tech-stack.md` | `04-navigation-map.md` |
 | 5 | Subsystems | Identify independently deployable/runnable units — the structural building blocks. | Nav map, tech stack | `05-subsystems.md` |
 | 6 | Domains | Identify business/functional domains, independent of subsystem boundaries. | Nav map, subsystems, provided docs | `06-domains.md` |
 | 7 | Architecture Style | Determine the architecture style(s) in use, per subsystem and overall, with a system diagram. | Nav map, subsystems, domains | `07-architecture-style.md` |
@@ -87,7 +89,7 @@ one markdown file per phase plus `state.json`.
   "scope_exclusions": ["node_modules", "vendor", "*.generated.cs"],
   "phases": {
     "01-goals": { "status": "done" },
-    "02-scoping": { "status": "done" },
+    "02-exclusions": { "status": "done" },
     "03-tech-stack": { "status": "pending" }
   }
 }
@@ -96,7 +98,9 @@ one markdown file per phase plus `state.json`.
 Each phase's status moves through `pending → in_progress → done` (or `failed`, with an
 `error` field). Phase completion is atomic and phase-level: there's no partial credit
 within a phase, so a crash or interruption mid-phase just means that one phase re-runs
-from scratch.
+from scratch. Phase 4 has one extra status, `awaiting_user_review`, between its subagent
+finishing and `done` — it sits there until the user confirms (or edits) the navigation
+map's `In Scope` column, and no later phase is dispatched while it's in that state.
 
 Because `state.json` is the single source of truth for progress, the scan survives a
 cleared context window or a restarted session with no loss of work: re-invoking the

@@ -6,7 +6,7 @@ description: Run (or resume) a generic architecture/codebase assessment scan. Us
 # Architecture Scan Orchestrator
 
 You drive a 16-phase (1–16) architecture/codebase scan. Phases 1–2 (Modernization Goals,
-Scoping) run in this conversation directly. Phases 3–16 each run as one dispatch of the
+Exclusions) run in this conversation directly. Phases 3–16 each run as one dispatch of the
 `scan-phase` subagent, parameterized by an instruction file under this skill's own `phases/`
 directory.
 
@@ -26,7 +26,7 @@ Look in the current working directory for folders matching `Scan-*`.
   "scope_exclusions": null,
   "phases": {
     "01-goals": { "status": "pending" },
-    "02-scoping": { "status": "pending" },
+    "02-exclusions": { "status": "pending" },
     "03-tech-stack": { "status": "pending" },
     "04-navigation-map": { "status": "pending" },
     "05-subsystems": { "status": "pending" },
@@ -46,7 +46,7 @@ Look in the current working directory for folders matching `Scan-*`.
 ```
 
   Then proceed to Step 2. `codebase_path`, `docs_path`, and `scope_exclusions` stay
-  `null` until Phase 2 (Scoping) confirms them.
+  `null` until Phase 2 (Exclusions) confirms them.
 - **One found:** read its `state.json`, proceed to Step 2.
 - **More than one found:** ask the user which one to resume (list the folder names and
   each one's `created` timestamp from its `state.json`).
@@ -66,9 +66,12 @@ Repeat until every key in `phases` is `"done"`, or a phase fails:
    `"done"`.
 2. **If that phase key is `01-goals`:** run "Phase 1 — Modernization Goals" below
    instead of dispatching a subagent, then restart this loop from step 1.
-3. **If that phase key is `02-scoping`:** run "Phase 2 — Scoping" below instead of
+3. **If that phase key is `02-exclusions`:** run "Phase 2 — Exclusions" below instead of
    dispatching a subagent, then restart this loop from step 1.
-4. **Otherwise**, dispatch the `scan-phase` subagent (via the Agent tool) with a prompt
+4. **If that phase key is `04-navigation-map` and its status is `"awaiting_user_review"`:**
+   run "Phase 4 — Navigation Map Review" below instead of dispatching a subagent, then
+   restart this loop from step 1.
+5. **Otherwise**, dispatch the `scan-phase` subagent (via the Agent tool) with a prompt
    giving it:
    - the phase instruction file path: resolve `phases/<phase-key>.md` relative to
      this skill's own base directory
@@ -77,15 +80,21 @@ Repeat until every key in `phases` is `"done"`, or a phase fails:
    - the scan folder's absolute path
    - `codebase_path`, `docs_path`, `scope_exclusions` from `state.json`
    - for `16-roadmap` specifically: also pass the absolute path to `01-goals.md`
-5. **If the subagent succeeds** (its expected output file(s) now exist in the scan
-   folder): set the phase's status to `"done"` with a `completed_at` timestamp, save
-   `state.json`, and report a one-line progress update to the user (e.g. "Phase 8
-   (Code Quality) done → 08-code-quality.md").
-6. **If the subagent's final message starts with `PHASE FAILED:`, or its expected
+6. **If the subagent succeeds** (its expected output file(s) now exist in the scan
+   folder):
+   - **If the phase key is `04-navigation-map`:** set its status to
+     `"awaiting_user_review"` (not `"done"`) and save `state.json`. This phase must not
+     run in parallel with, or be followed immediately by, any later phase — tell the
+     user the map was built and ask them to review it (see "Phase 4 — Navigation Map
+     Review" below), then stop the turn; do not proceed further until they confirm.
+   - **Otherwise:** set the phase's status to `"done"` with a `completed_at` timestamp,
+     save `state.json`, and report a one-line progress update to the user (e.g. "Phase 8
+     (Code Quality) done → 08-code-quality.md").
+7. **If the subagent's final message starts with `PHASE FAILED:`, or its expected
    output file(s) don't exist:** set the phase's status to `"failed"` with an `error`
    field containing the reason, save `state.json`, report the failure to the user, and
    stop the loop. Do not dispatch later phases with missing prerequisite data.
-7. When every phase is `"done"`, tell the user the scan is complete and point them to
+8. When every phase is `"done"`, tell the user the scan is complete and point them to
    `15-findings.md` and `16-upgrade-roadmap.md` in the scan folder.
 
 ## Phase 1 — Modernization Goals (runs here, not as a subagent)
@@ -147,7 +156,7 @@ useful input for a roadmap; "be more modern" is not.
 <!-- Organization-specific goals go here -->
 ```
 
-## Phase 2 — Scoping (runs here, not as a subagent)
+## Phase 2 — Exclusions (runs here, not as a subagent)
 
 1. Determine a candidate codebase path: use the path the user gave as a skill argument
    or in their message; otherwise propose the current working directory.
@@ -159,10 +168,27 @@ useful input for a roadmap; "be more modern" is not.
 4. Present the candidate codebase path, docs path, and exclusions to the user and ask
    them to confirm or adjust. Do not proceed past this step without an explicit
    confirmation.
-5. Once confirmed, write `02-scoping.md` describing the confirmed scope and rationale.
+5. Once confirmed, write `02-exclusions.md` describing the confirmed exclusions and rationale.
    Update `state.json`: set `codebase_path`, `docs_path`, and `scope_exclusions` to the
-   confirmed values, and set `phases["02-scoping"].status` to `"done"` with a
+   confirmed values, and set `phases["02-exclusions"].status` to `"done"` with a
    `completed_at` timestamp. Save `state.json`.
+
+## Phase 4 — Navigation Map Review (runs here, after the subagent)
+
+Phase 4's `scan-phase` subagent builds `04-navigation-map.md` as usual (Step 2 above),
+but this phase adds one more, in-conversation step before it counts as done: giving the
+user a chance to trim the Directory Map's `In Scope` column. This is a finer-grained,
+structural complement to the file/pattern exclusions gathered in Phase 2 (Exclusions) —
+every row defaults to `yes`, and any row the user changes to `no` is excluded from every
+phase from Phase 5 onward. Because this review happens in-conversation, Phase 4 can
+never run in parallel with another phase, and Phase 5 must not start until it's resolved.
+
+1. **Status `"awaiting_user_review"`:** tell the user `04-navigation-map.md` was built,
+   point them to its Directory Map table, and ask them to edit the `In Scope` column
+   (set rows to `no` to exclude them) and tell you when they're done — or to confirm the
+   defaults as-is. Then stop; do not proceed further in this turn.
+2. Once the user confirms (with or without edits), set `phases["04-navigation-map"].status`
+   to `"done"` with a `completed_at` timestamp and save `state.json`.
 
 ## Resuming after a context reset
 

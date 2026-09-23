@@ -17,13 +17,17 @@ Write `04-navigation-map.md` with these sections:
 # Phase 4: Navigation Map
 
 ## Directory Map
-A tree of significant directories (skip excluded paths, skip directories with no
-distinct purpose e.g. deeply nested generated code). For each significant directory,
-one line: purpose summary in plain language.
+A table of significant directories (skip excluded paths, skip directories with no
+distinct purpose e.g. deeply nested generated code). One row per significant directory,
+with a plain-language purpose summary. Every row's `In Scope` column defaults to `yes` —
+this column exists so the user can mark rows `no` after the table is built, to exclude
+that part of the codebase from every subsequent phase. Never write `no` into this
+column yourself; you always default every row to `yes`.
 
-Example row format:
-- `src/orders/` — order-placement domain logic (API handlers, order validation)
-- `src/orders/tests/` — unit tests for order-placement domain logic
+| Path | Purpose | In Scope |
+|---|---|---|
+| `src/orders/` | order-placement domain logic (API handlers, order validation) | yes |
+| `src/orders/tests/` | unit tests for order-placement domain logic | yes |
 
 ## Key Entry Points
 List the files a human or agent would open first to understand how the system starts
@@ -47,3 +51,11 @@ Every directory/file listed must be a path that actually exists in `codebase_pat
 verify with a directory listing, don't infer paths from naming conventions in other
 codebases. If a directory's purpose isn't obvious from its name, open one representative
 file inside it to confirm before describing its purpose.
+
+## Scoping Role
+After you write this file, the orchestrator pauses the scan so the user can review the
+Directory Map and mark any row's `In Scope` column `no` to exclude that directory from
+every phase from Phase 5 onward — this is a finer-grained, structural complement to the
+file/pattern exclusions gathered in Phase 2 (Exclusions). You do not need to do anything
+about this yourself; just make sure every row defaults to `yes` and reflects a real,
+significant directory.

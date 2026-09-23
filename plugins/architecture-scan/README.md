@@ -84,5 +84,6 @@ performed and how the scan is kept resumable — see [WORKFLOW.md](WORKFLOW.md).
 
 | Version | Changes |
 |---|---|
+| 1.2.0 | Phase 4's Directory Map is now a table with an `In Scope` column (default `yes`); the scan pauses after Phase 4 for the user to review and exclude directories before Phase 5 starts. Excluded directories are skipped by every later phase, as a finer-grained complement to Phase 2's file/pattern exclusions. Phase 2 (formerly "Scoping") is renamed "Exclusions" to reflect that narrower role. |
 | 1.1.0 | Modernization goals are now gathered as their own first phase (Phase 1), before Scoping, instead of being folded into the roadmap phase. Phase numbering now starts at 1 instead of 0. |
 | 1.0.0 | Initial version. |

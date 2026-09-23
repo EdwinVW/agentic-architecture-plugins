@@ -8,7 +8,7 @@ information no prior phase captured, note it as a limitation in your output rath
 than going to read the code yourself.
 
 ## Inputs
-All prior phase output files in the scan folder: `02-scoping.md`, `03-tech-stack.md`,
+All prior phase output files in the scan folder: `02-exclusions.md`, `03-tech-stack.md`,
 `04-navigation-map.md`, `05-subsystems.md`, `06-domains.md`, `07-architecture-style.md`,
 `08-code-quality.md`, `09-test-coverage.md`, `10-security-posture.md`,
 `11-cicd-maturity.md`, `12-operational-readiness.md`, `13-data-architecture.md`,
