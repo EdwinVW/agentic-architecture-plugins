@@ -1,10 +1,10 @@
 # Phase 10: Security Posture
 
 ## Goal
-Identify security-relevant findings visible from static inspection: dependencies with
-known-outdated or unpinned versions (do not attempt a live CVE lookup — flag version
-ranges/absence of lockfiles as a risk instead), secrets or credentials committed to the
-repo, authentication/authorization patterns, and input-handling patterns at trust
+Identify security-relevant findings visible from static inspection: secure-coding violations, 
+dependencies with known-outdated or unpinned versions (do not attempt a live CVE lookup — 
+flag version ranges/absence of lockfiles as a risk instead), secrets or credentials committed 
+to the repo, authentication/authorization patterns, and input-handling patterns at trust
 boundaries (e.g. API entry points).
 
 ## Inputs
