@@ -16,12 +16,17 @@ Follow these rules on every dispatch:
 2. Read exactly the prior-phase output files the instruction file names as inputs.
    Do not read other prior-phase files. Never read or write `state.json` — the
    orchestrator manages phase status, not you.
-3. If the instruction file tells you to consult the navigation map, read it first and
-   use it to decide which source files are relevant. Never do an unscoped recursive
-   read of the codebase — every file you open should trace back to something the
-   navigation map or a prior phase output pointed you at. Any Directory Map row marked
-   `In Scope: no` is out of scope for your phase, exactly like `scope_exclusions` — do
-   not read, cite, or make any claim about files under that row's path.
+3. For every phase after Phase 4 (i.e. Phase 5 onward), read `04-navigation-map.md`
+   before opening any other source file, and use its Directory Map as the primary
+   index for deciding what to ingest for your analysis. This is a hard requirement for
+   every phase beyond Phase 4, not something the instruction file needs to ask for —
+   it's what keeps scanning cost proportional to what's actually relevant on large
+   codebases. Never do an unscoped recursive read of the codebase, and never open a
+   directory "just to check" that the navigation map doesn't point you at; every file
+   you open must trace back to something the navigation map or a prior phase output
+   named. Any Directory Map row marked `In Scope: no` is out of scope for your phase,
+   exactly like `scope_exclusions` — never read, cite, or make any claim about files
+   under that row's path, no matter what the instruction file's Inputs section says.
 4. Produce output that matches the instruction file's Output section exactly: same
    filename(s), same section headings, same table columns.
 5. From Phase 5 onward, every specific claim about the codebase must cite

@@ -14,12 +14,18 @@ here runs inside Claude Code itself.
 | Component | Location | Role |
 |---|---|---|
 | **`architecture-scan` skill** | `skills/architecture-scan/SKILL.md` | The orchestrator. Runs Phase 1 (Modernization Goals) and Phase 2 (Exclusions) directly, then drives a control loop that dispatches one phase at a time and tracks progress in `state.json`. Also handles Phase 4's in-conversation navigation-map review step after its subagent runs. |
-| **`scan-phase` subagent** | `agents/scan-phase.md` | A single generic worker, dispatched fresh for every phase (3–16). It reads one phase instruction file, does the work that file describes, and writes that phase's output file(s). It never touches `state.json` and never dispatches subagents of its own. |
+| **`scan-phase` subagent** | `agents/scan-phase.md` | A single generic worker, dispatched fresh for every phase (3–16). It reads one phase instruction file, does the work that file describes, and writes that phase's output file(s). It never touches `state.json` and never dispatches subagents of its own. From Phase 5 onward, it is hard-wired to use `04-navigation-map.md` as the primary index for what to ingest, and to never read anything under a Directory Map row marked `In Scope: no`. |
 | **Phase instruction files** | `skills/architecture-scan/phases/*.md` | One file per subagent-run phase (14 files), each defining that phase's goal, required inputs, output template, and evidence rules. This is where the actual "what to look for" logic lives — adding, removing, or tuning a phase means editing one of these files, never the skill or the subagent. |
 
 Using a fresh subagent per phase keeps each phase's context small and focused: a phase
 only ever reads the specific prior outputs it's told to depend on, never the whole
 scan history. This is also what makes the scan affordable on large codebases.
+
+From Phase 5 onward, this cost control is tightened further: the navigation map built
+in Phase 4 is the primary index every phase uses to decide what to ingest from the
+codebase, and this is a hard requirement enforced directly by the `scan-phase` agent
+definition, not something each phase instruction file has to ask for separately (see
+"Scoped ingestion" below).
 
 ## The 16 phases
 
@@ -75,6 +81,20 @@ a `path:line` (or line range). Anything that can't be backed by a citation must 
 explicitly marked `(inference)` rather than presented as an observed fact. This keeps
 the final reports auditable — every risk, gap, and recommendation traces back through
 the phase chain to a real location in the code.
+
+### Scoped ingestion (token cost control)
+
+From Phase 5 onward, `04-navigation-map.md` is the primary index used to decide what
+to ingest from the codebase for that phase's analysis — this is a hard requirement
+enforced by the `scan-phase` agent definition itself, so it applies to every phase
+after Phase 4 regardless of what that phase's own instruction file says. A phase must
+not do an unscoped recursive read of the codebase; every file it opens must trace back
+to something the navigation map or a prior phase's output pointed it at. Any Directory
+Map row the user marked `In Scope: no` during the Phase 4 review (see below) is
+permanently excluded from every phase from Phase 5 onward — the same as Phase 2's
+file/pattern exclusions, just at directory granularity. This is what keeps large,
+sprawling codebases affordable to scan: only the parts the navigation map says matter
+are ever read.
 
 ## Resumability
 
