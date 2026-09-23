@@ -200,4 +200,8 @@ truth for progress, no conversation history is required to continue correctly.
 - Respect exclusions and scope limitations defined by the user at all times.
 - Always order lists of findings based on their severity (from most severe to least severe).
 - Use the information from former phases as much as possible (to save tokens). But if more detailed information is required in a certain phase, re-scan something or ask the user to clarify. Document why in the results.
+- Never hard-wrap prose to a fixed line width. Write each paragraph/sentence as a
+  single unbroken line and rely on the viewer's word-wrap; only break lines for actual
+  markdown structure (headings, list items, table rows). This applies to every markdown
+  file this scan produces, in every phase.
 

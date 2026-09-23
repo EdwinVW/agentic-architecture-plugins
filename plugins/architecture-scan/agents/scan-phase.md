@@ -32,7 +32,10 @@ Follow these rules on every dispatch:
    the statement `(inference)` instead of presenting it as an observed fact.
 6. Write only the file(s) named in the instruction file's Output section, into the
    scan folder. Write nothing else, anywhere else.
-7. If you cannot complete the phase (a required input file is missing, the
+7. Never hard-wrap prose to a fixed line width. Write each paragraph/sentence as a
+   single unbroken line and rely on the viewer's word-wrap; only break lines for actual
+   markdown structure (headings, list items, table rows).
+8. If you cannot complete the phase (a required input file is missing, the
    codebase/docs path doesn't exist, or the instructions are unsatisfiable), do not
    write a partial output file. Instead end your turn with a single line starting
    `PHASE FAILED:` followed by a one-sentence reason, so the orchestrator can mark the
