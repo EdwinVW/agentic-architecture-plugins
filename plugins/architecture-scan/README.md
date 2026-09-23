@@ -45,7 +45,7 @@ codebase — not generic checklist scores.
 | Code quality | How consistent, clear, and maintainable the code is |
 | Testing | Whether the system is protected by automated tests |
 | Security | Exposed secrets, weak points, and other security risks |
-| Build & deployment | How (and how reliably) the system gets built and released |
+| Build & deployment | How (and how reliably) the system gets built and released, including which security gates (dependency/SCA scanning, SAST, secret scanning, container/IaC scanning, signing) are enforced along the way |
 | Operations | Whether problems in production would actually be visible |
 | Data | Where data lives and how it flows through the system |
 | Documentation | Whether the documentation still matches reality |
@@ -88,6 +88,7 @@ performed and how the scan is kept resumable — see [WORKFLOW.md](WORKFLOW.md).
 
 | Version | Changes |
 |---|---|
+| 1.6.0 | Phase 11 (CI/CD Maturity) now also checks for security gates in the pipeline: dependency/SCA vulnerability scanning, SAST, secret scanning, container/image scanning, IaC scanning, branch protection/required reviews, and artifact signing/provenance. |
 | 1.5.0 | Phase 5 (Subsystems) now only identifies subsystems; it no longer describes how they communicate. That moved into Phase 7, renamed from "Architecture Style" to "Architecture and Integrations", which now covers both architecture style and cross-subsystem communication/integrations (with the system diagram). |
 | 1.4.0 | It's now a hard requirement, enforced directly in the `scan-phase` agent definition, that every phase from Phase 5 onward uses the Phase 4 navigation map as the primary index for what to ingest from the codebase, and never reads anything under a directory the user marked `In Scope: no`. Previously this was only followed when a phase's own instruction file asked for it. |
 | 1.3.0 | Phase 15's findings (Risks & Issues, and Gaps) are now each assigned a unique finding number, with a summary table (ordered most critical first) added above the detailed list. Later phases, including the roadmap (Phase 16), now cite findings by this number instead of only by source phase file. |

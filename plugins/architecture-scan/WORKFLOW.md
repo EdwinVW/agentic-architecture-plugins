@@ -98,7 +98,7 @@ column after Phase 3. Every phase from 4 through 16 runs unattended.
 | 8 | Code Quality | Assess consistency, complexity, duplication, and linting/static-analysis presence. | Nav map, subsystems | `08-code-quality.md` |
 | 9 | Test Coverage | Determine whether automated tests exist, what kind, and their apparent scope. | Tech stack, nav map, code quality | `09-test-coverage.md` |
 | 10 | Security Posture | Identify secrets, weak auth/authz, and other risks visible from static inspection. | Nav map, tech stack, subsystems | `10-security-posture.md` |
-| 11 | CI/CD Maturity | Determine how the system is built, tested, and deployed; flag missing CI/CD explicitly rather than skipping it. | Nav map, subsystems, tech stack | `11-cicd-maturity.md` |
+| 11 | CI/CD Maturity | Determine how the system is built, tested, and deployed, and which pipeline security gates (SCA, SAST, secret/container/IaC scanning, branch protection, signing) are in place; flag missing CI/CD or gates explicitly rather than skipping them. | Nav map, subsystems, tech stack | `11-cicd-maturity.md` |
 | 12 | Operational Readiness | Assess logging, metrics, tracing, and health/readiness endpoints. | Nav map, subsystems, CI/CD maturity | `12-operational-readiness.md` |
 | 13 | Data Architecture | Identify data stores, migration approach, cross-subsystem data flow, and sensitive-data handling. | Nav map, subsystems, domains | `13-data-architecture.md` |
 | 14 | Docs vs. Reality | Compare provided documentation against everything phases 3–13 actually found. | Provided docs, phases 3–13 | `14-docs-vs-reality.md` |
