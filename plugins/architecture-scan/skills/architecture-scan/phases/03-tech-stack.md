@@ -1,4 +1,4 @@
-# Phase 1: Technology Stack
+# Phase 3: Technology Stack
 
 ## Goal
 Identify every language, runtime, framework, package manager, and major third-party
@@ -11,13 +11,13 @@ files.
 ## Inputs
 - `codebase_path` (from state.json, supplied in your dispatch prompt)
 - `scope_exclusions` (from state.json — do not scan these paths)
-- `00-scoping.md` in the scan folder, for any scope notes
+- `02-scoping.md` in the scan folder, for any scope notes
 
 ## Output
-Write `01-tech-stack.md` with these sections:
+Write `03-tech-stack.md` with these sections:
 
 ```
-# Phase 1: Technology Stack
+# Phase 3: Technology Stack
 
 ## Summary
 <2-4 sentences: overall stack shape — single stack, polyglot, monorepo, etc.>

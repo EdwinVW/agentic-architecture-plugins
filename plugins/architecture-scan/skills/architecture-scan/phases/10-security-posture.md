@@ -1,4 +1,4 @@
-# Phase 8: Security Posture
+# Phase 10: Security Posture
 
 ## Goal
 Identify security-relevant findings visible from static inspection: dependencies with
@@ -8,15 +8,15 @@ repo, authentication/authorization patterns, and input-handling patterns at trus
 boundaries (e.g. API entry points).
 
 ## Inputs
-- `02-navigation-map.md`
-- `01-tech-stack.md`
-- `03-subsystems.md`
+- `04-navigation-map.md`
+- `03-tech-stack.md`
+- `05-subsystems.md`
 
 ## Output
-Write `08-security-posture.md` with these sections:
+Write `10-security-posture.md` with these sections:
 
 ```
-# Phase 8: Security Posture
+# Phase 10: Security Posture
 
 ## Summary
 <2-4 sentences: overall security posture impression>

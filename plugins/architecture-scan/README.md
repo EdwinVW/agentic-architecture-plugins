@@ -79,3 +79,10 @@ performed and how the scan is kept resumable — see [WORKFLOW.md](WORKFLOW.md).
   explicit recommendation on the best way forward.
 - **Resumable.** A scan can be paused and picked up again later without losing
   progress or repeating work, which keeps large engagements practical.
+
+## Releases
+
+| Version | Changes |
+|---|---|
+| 1.1.0 | Modernization goals are now gathered as their own first phase (Phase 1), before Scoping, instead of being folded into the roadmap phase. Phase numbering now starts at 1 instead of 0. |
+| 1.0.0 | Initial version. |

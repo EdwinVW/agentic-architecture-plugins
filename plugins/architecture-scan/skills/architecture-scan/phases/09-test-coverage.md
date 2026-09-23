@@ -1,4 +1,4 @@
-# Phase 7: Test Coverage & Strategy
+# Phase 9: Test Coverage & Strategy
 
 ## Goal
 Determine whether automated tests exist, what kinds (unit/integration/end-to-end/
@@ -7,15 +7,15 @@ Do not attempt to compute an exact coverage percentage unless a coverage report 
 already present in the repo — describe apparent coverage qualitatively otherwise.
 
 ## Inputs
-- `02-navigation-map.md`
-- `01-tech-stack.md`
-- `06-code-quality.md`
+- `04-navigation-map.md`
+- `03-tech-stack.md`
+- `08-code-quality.md`
 
 ## Output
-Write `07-test-coverage.md` with these sections:
+Write `09-test-coverage.md` with these sections:
 
 ```
-# Phase 7: Test Coverage & Strategy
+# Phase 9: Test Coverage & Strategy
 
 ## Summary
 <2-4 sentences: test presence and apparent maturity per subsystem>

@@ -1,23 +1,23 @@
-# Phase 12: Documentation vs. Reality
+# Phase 14: Documentation vs. Reality
 
 ## Goal
-Compare the documentation provided as scan input against what Phases 1–11 actually
+Compare the documentation provided as scan input against what Phases 3–13 actually
 found in the code. Flag documentation that is stale, missing, or contradicts observed
 reality — and separately flag places where the code implements something with no
 corresponding documentation at all.
 
 ## Inputs
 - Documentation under `docs_path`
-- `01-tech-stack.md`, `02-navigation-map.md`, `03-subsystems.md`, `04-domains.md`,
-  `05-architecture-style.md`, `06-code-quality.md`, `07-test-coverage.md`,
-  `08-security-posture.md`, `09-cicd-maturity.md`, `10-operational-readiness.md`,
-  `11-data-architecture.md`
+- `03-tech-stack.md`, `04-navigation-map.md`, `05-subsystems.md`, `06-domains.md`,
+  `07-architecture-style.md`, `08-code-quality.md`, `09-test-coverage.md`,
+  `10-security-posture.md`, `11-cicd-maturity.md`, `12-operational-readiness.md`,
+  `13-data-architecture.md`
 
 ## Output
-Write `12-docs-vs-reality.md` with these sections:
+Write `14-docs-vs-reality.md` with these sections:
 
 ```
-# Phase 12: Documentation vs. Reality
+# Phase 14: Documentation vs. Reality
 
 ## Summary
 <2-4 sentences: overall documentation freshness and reliability>
@@ -32,7 +32,7 @@ what's trustworthy in the docs.
 
 ## Undocumented
 Significant subsystems, domains, or architectural decisions found in code (per Phases
-1–11) with no corresponding documentation found. Prioritize by how much a new engineer
+3–13) with no corresponding documentation found. Prioritize by how much a new engineer
 would need this to safely make changes.
 
 ## Documentation Coverage Gaps

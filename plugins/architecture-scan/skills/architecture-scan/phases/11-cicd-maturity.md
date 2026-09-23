@@ -1,4 +1,4 @@
-# Phase 9: CI/CD Maturity
+# Phase 11: CI/CD Maturity
 
 ## Goal
 Determine how the codebase is built, tested, and deployed. If no CI/CD configuration
@@ -6,15 +6,15 @@ or documentation describing build/deploy process can be found anywhere in scope,
 MUST be explicitly flagged as a gap in this report — never silently omitted.
 
 ## Inputs
-- `02-navigation-map.md` (Build & Deploy Configuration Locations section)
-- `03-subsystems.md`
-- `01-tech-stack.md`
+- `04-navigation-map.md` (Build & Deploy Configuration Locations section)
+- `05-subsystems.md`
+- `03-tech-stack.md`
 
 ## Output
-Write `09-cicd-maturity.md` with these sections:
+Write `11-cicd-maturity.md` with these sections:
 
 ```
-# Phase 9: CI/CD Maturity
+# Phase 11: CI/CD Maturity
 
 ## Summary
 <2-4 sentences: overall CI/CD maturity, or an explicit statement that no CI/CD

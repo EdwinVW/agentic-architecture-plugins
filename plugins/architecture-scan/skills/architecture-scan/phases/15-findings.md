@@ -1,21 +1,21 @@
-# Phase 13: Findings — Risks, Issues, Gaps, and Positives
+# Phase 15: Findings — Risks, Issues, Gaps, and Positives
 
 ## Goal
-Synthesize everything found in Phases 0–12 into the risks/positives report. Do not
+Synthesize everything found in Phases 2–14 into the risks/positives report. Do not
 open the codebase or documentation directly — every claim in your output must trace
 back to something a prior phase file already stated and cited. If you find you need
 information no prior phase captured, note it as a limitation in your output rather
 than going to read the code yourself.
 
 ## Inputs
-All prior phase output files in the scan folder: `00-scoping.md`, `01-tech-stack.md`,
-`02-navigation-map.md`, `03-subsystems.md`, `04-domains.md`, `05-architecture-style.md`,
-`06-code-quality.md`, `07-test-coverage.md`, `08-security-posture.md`,
-`09-cicd-maturity.md`, `10-operational-readiness.md`, `11-data-architecture.md`,
-`12-docs-vs-reality.md`.
+All prior phase output files in the scan folder: `02-scoping.md`, `03-tech-stack.md`,
+`04-navigation-map.md`, `05-subsystems.md`, `06-domains.md`, `07-architecture-style.md`,
+`08-code-quality.md`, `09-test-coverage.md`, `10-security-posture.md`,
+`11-cicd-maturity.md`, `12-operational-readiness.md`, `13-data-architecture.md`,
+`14-docs-vs-reality.md`.
 
 ## Output
-Write `13-findings.md`:
+Write `15-findings.md`:
 
 ```
 # Risks, Issues, Gaps, and Positives

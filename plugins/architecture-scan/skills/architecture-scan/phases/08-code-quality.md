@@ -1,4 +1,4 @@
-# Phase 6: Code Quality
+# Phase 8: Code Quality
 
 ## Goal
 Assess code quality signals: internal consistency, complexity hot spots, duplication,
@@ -7,14 +7,14 @@ static analysis tooling. Sample representative files per subsystem rather than r
 the entire codebase.
 
 ## Inputs
-- `02-navigation-map.md`
-- `03-subsystems.md`
+- `04-navigation-map.md`
+- `05-subsystems.md`
 
 ## Output
-Write `06-code-quality.md` with these sections:
+Write `08-code-quality.md` with these sections:
 
 ```
-# Phase 6: Code Quality
+# Phase 8: Code Quality
 
 ## Summary
 <2-4 sentences: overall impression, and whether quality is consistent across

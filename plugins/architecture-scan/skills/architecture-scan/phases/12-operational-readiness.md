@@ -1,19 +1,19 @@
-# Phase 10: Operational Readiness
+# Phase 12: Operational Readiness
 
 ## Goal
 Assess evidence of observability (structured logging, metrics, tracing), monitoring/
 alerting configuration, and health-check/readiness endpoints per subsystem.
 
 ## Inputs
-- `02-navigation-map.md`
-- `03-subsystems.md`
-- `09-cicd-maturity.md`
+- `04-navigation-map.md`
+- `05-subsystems.md`
+- `11-cicd-maturity.md`
 
 ## Output
-Write `10-operational-readiness.md` with these sections:
+Write `12-operational-readiness.md` with these sections:
 
 ```
-# Phase 10: Operational Readiness
+# Phase 12: Operational Readiness
 
 ## Summary
 <2-4 sentences: overall operational maturity impression>

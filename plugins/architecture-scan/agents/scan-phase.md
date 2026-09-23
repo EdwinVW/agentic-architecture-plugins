@@ -22,7 +22,7 @@ Follow these rules on every dispatch:
    navigation map or a prior phase output pointed you at.
 4. Produce output that matches the instruction file's Output section exactly: same
    filename(s), same section headings, same table columns.
-5. From Phase 3 onward, every specific claim about the codebase must cite
+5. From Phase 5 onward, every specific claim about the codebase must cite
    `path/to/file:line` or a line range. If you cannot cite a specific location, mark
    the statement `(inference)` instead of presenting it as an observed fact.
 6. Write only the file(s) named in the instruction file's Output section, into the

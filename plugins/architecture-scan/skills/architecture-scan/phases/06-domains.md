@@ -1,4 +1,4 @@
-# Phase 4: Domains
+# Phase 6: Domains
 
 ## Goal
 Identify the distinct business/functional domains represented in the codebase — the
@@ -6,16 +6,16 @@ meaning-level grouping, independent of subsystem/deployment boundaries. A domain
 span multiple subsystems, or several domains can live inside one subsystem.
 
 ## Inputs
-- `02-navigation-map.md`
-- `03-subsystems.md`
+- `04-navigation-map.md`
+- `05-subsystems.md`
 - Any documentation under `docs_path` (read what exists; if `docs_path` has nothing
   domain-relevant, say so rather than fabricating documentation content)
 
 ## Output
-Write `04-domains.md` with these sections:
+Write `06-domains.md` with these sections:
 
 ```
-# Phase 4: Domains
+# Phase 6: Domains
 
 ## Summary
 <2-4 sentences: how domain boundaries relate to subsystem boundaries — aligned,
@@ -30,7 +30,7 @@ For each domain:
   code structure (e.g. directory/module naming), or both
 
 ## Domains Suggested by Docs but Not Found in Code (or vice versa)
-Flag mismatches here — this is raw input for Phase 12 (Docs vs. Reality), so be
+Flag mismatches here — this is raw input for Phase 14 (Docs vs. Reality), so be
 explicit and specific rather than vague.
 ```
 
