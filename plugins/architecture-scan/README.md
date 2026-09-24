@@ -89,9 +89,11 @@ performed and how the scan is kept resumable — see [WORKFLOW.md](WORKFLOW.md).
   review the output and can raise issues in your own words — the phase is re-run to
   address them, as many rounds as you need, before the scan moves on.
 - **Token-efficient.** From Phase 4 onward, every phase is required to use the
-  navigation map (and its user-confirmed exclusions) to decide what to ingest, instead
-  of re-scanning the whole codebase — so cost stays proportional to what's actually
-  relevant, even on very large repos.
+  navigation map (and its user-confirmed exclusions) to decide *what* to scan —
+  which directories/areas are relevant to its focus — instead of re-scanning the whole
+  codebase. Within that scope, phases read as deeply as their analysis needs, favoring
+  completeness over minimizing file reads; excluded paths are never scanned. This keeps
+  cost proportional to what's actually relevant, even on very large repos.
 
 ## Preparation
 

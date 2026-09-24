@@ -120,15 +120,22 @@ including Phase 2 itself, regardless of any file's contents. From Phase 3 onward
 phase must also honor `02-exclusions.md`: any row marked `Exclude: yes` is out of scope
 for that phase and everything after it — a hard requirement enforced by the
 `scan-phase` agent definition itself, not something each phase instruction file has to
-ask for. From Phase 4 onward, `03-navigation-map.md` is additionally the primary index
-used to decide what to ingest from the codebase for that phase's analysis. A phase must
-not do an unscoped recursive read of the codebase; every file it opens must trace back
-to something the navigation map or a prior phase's output pointed it at. Any Directory
-Map row the user marked `In Scope: no` during the Phase 3 review (see below) is
-permanently excluded from every phase from Phase 4 onward — the same as Phase 2's
-exclusions list, just at directory granularity. This is what keeps large, sprawling
-codebases affordable to scan: only the parts `02-exclusions.md` and the navigation map
-say matter are ever read.
+ask for. Any Directory Map row the user marked `In Scope: no` during the Phase 3 review
+(see below) is permanently excluded the same way, from Phase 4 onward — the same as
+Phase 2's exclusions list, just at directory granularity. These exclusions are absolute:
+an excluded path is never read, regardless of how relevant it might seem to a later
+phase's focus area.
+
+From Phase 4 onward, `03-navigation-map.md` is the input that determines *what* to scan:
+its Directory Map tells a phase which directories/areas (out of everything not already
+excluded) are relevant to that phase's focus area. It is not, however, a whitelist of
+individual files — a phase must not do an unscoped recursive read of the whole source
+root, and must not open a directory the navigation map doesn't identify as relevant to
+its focus, but once inside a directory/area the map does point it at, it should scan
+those sources as necessary for its focus area, prioritizing completeness over minimizing
+file reads. This is what keeps large, sprawling codebases affordable to scan: scanning
+effort is bounded to the parts `02-exclusions.md` and the navigation map say matter, not
+to a fixed file list within those parts.
 
 ## Resumability
 
