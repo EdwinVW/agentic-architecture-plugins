@@ -105,8 +105,11 @@ open one representative file inside it to confirm before describing its purpose.
 
 ## Scoping Role
 After you write this file, the orchestrator pauses the scan so the user can review the
-Directory Map and mark any row's `In Scope` column `no` to exclude that directory from
-every phase from Phase 4 onward — this is a finer-grained, structural complement to the
-file/pattern exclusions gathered in Phase 2 (Exclusions). You do not need to do anything
-about this yourself; just make sure every row defaults to `yes` and reflects a real,
-significant directory.
+Directory Map — either by editing the `In Scope` column directly, or by describing
+issues in words for you to address on a re-dispatch — before Phase 4 starts. Marking a
+row `In Scope: no` excludes that directory from every phase from Phase 4 onward — this
+is a finer-grained, structural complement to the file/pattern exclusions gathered in
+Phase 2 (Exclusions). If you are re-dispatched for this phase with prior output and
+feedback to address, see the "Revision" mode described in your agent definition.
+Otherwise, just make sure every row defaults to `yes` and reflects a real, significant
+directory.

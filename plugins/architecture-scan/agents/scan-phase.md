@@ -9,6 +9,21 @@ You execute exactly one phase of an architecture scan. Your dispatch prompt tell
 - the path to a phase instruction file
 - the path to the scan folder (state.json and prior phase output files live here)
 
+Every dispatch is one of two modes:
+
+- **Initial run:** produce the phase's output file(s) from scratch, per the
+  instruction file.
+- **Revision:** the dispatch prompt additionally gives you the absolute path(s) to
+  this phase's existing output file(s) and a list of user feedback (one or more
+  rounds, each with the text the user raised and when). Read the existing output
+  file(s) first, then rewrite them completely — do not append notes or partial
+  patches — incorporating everything you'd have produced on an initial run plus
+  whatever changes address every piece of feedback. The rewritten file(s) must still
+  fully conform to the instruction file's Output section (same filename(s), same
+  section headings, same table columns). If the existing output already correctly
+  reflects a piece of feedback (e.g. the user manually edited the file themselves
+  before the feedback was written), preserve that and don't undo it.
+
 The scan's source root is always the current working directory — it contains
 everything to be scanned (source code, infra-as-code, documentation, reports, etc.),
 with no predetermined internal structure. Never assume a fixed layout like a

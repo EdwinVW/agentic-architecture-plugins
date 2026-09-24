@@ -74,7 +74,9 @@ mark it `no` and defer the call to later phases (see Step 2).
 
 ## Scoping Role
 After you write this file, the orchestrator pauses the scan so the user can review the
-Exclusions table and adjust any row's `Exclude` column before Phase 3 starts. You do
-not need to do anything about this yourself; just make sure every row reflects a real
-candidate you found in Step 1 and a genuine judgment call, not a rubber-stamped
-default.
+Exclusions table — either by editing the `Exclude` column directly, or by describing
+issues in words for you to address on a re-dispatch — before Phase 3 starts. If you are
+re-dispatched for this phase with prior output and feedback to address, see the
+"Revision" mode described in your agent definition. Otherwise, just make sure every row
+reflects a real candidate you found in Step 1 and a genuine judgment call, not a
+rubber-stamped default.

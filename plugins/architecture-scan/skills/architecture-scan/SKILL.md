@@ -8,9 +8,11 @@ description: Run (or resume) a generic architecture/codebase assessment scan. Us
 You drive a 16-phase (1–16) architecture/codebase scan. Phase 1 (Modernization Goals)
 runs in this conversation directly. Phases 2–16 each run as one dispatch of the
 `scan-phase` subagent, parameterized by an instruction file under this skill's own
-`phases/` directory. Phases 2 (Exclusions) and 3 (Navigation Map) each add an
-in-conversation review step right after their subagent runs, pausing the scan for user
-input before the next phase starts.
+`phases/` directory. Every one of those phases (2–16) then goes through the same
+in-conversation, iterative review loop before it counts as done: the user reviews the
+phase's output, and any issues they raise are fed back into a re-dispatch of the
+subagent to update the output — repeating as many rounds as the user needs — until
+they confirm the phase is done. See "Phase Review Loop (applies to Phases 2–16)" below.
 
 ## Step 1 — Verify there is something to scan, then find or create the scan folder
 
@@ -79,36 +81,27 @@ Repeat until every key in `phases` is `"done"`, or a phase fails:
    `"done"`.
 2. **If that phase key is `01-goals`:** run "Phase 1 — Modernization Goals" below
    instead of dispatching a subagent, then restart this loop from step 1.
-3. **If that phase key is `02-exclusions` and its status is `"awaiting_user_review"`:**
-   run "Phase 2 — Exclusions Review" below instead of dispatching a subagent, then
-   restart this loop from step 1.
-4. **If that phase key is `03-navigation-map` and its status is `"awaiting_user_review"`:**
-   run "Phase 3 — Navigation Map Review" below instead of dispatching a subagent, then
-   restart this loop from step 1.
-5. **Otherwise**, dispatch the `scan-phase` subagent (via the Agent tool) with a prompt
-   giving it:
+3. **If that phase key's status is `"awaiting_user_review"` or `"revising"`:** run
+   "Phase Review Loop (applies to Phases 2–16)" below instead of dispatching a fresh
+   initial run, then restart this loop from step 1.
+4. **Otherwise** (status `"pending"`), dispatch the `scan-phase` subagent (via the
+   Agent tool) with a prompt giving it:
    - the phase instruction file path: resolve `phases/<phase-key>.md` relative to
      this skill's own base directory
      (the directory containing this SKILL.md file — Claude Code provides this as
      context when the skill is invoked), and pass the resulting absolute path
    - the scan folder's absolute path
    - for `16-roadmap` specifically: also pass the absolute path to `01-goals.md`
-6. **If the subagent succeeds** (its expected output file(s) now exist in the scan
-   folder):
-   - **If the phase key is `02-exclusions` or `03-navigation-map`:** set its status to
-     `"awaiting_user_review"` (not `"done"`) and save `state.json`. This phase must not
-     run in parallel with, or be followed immediately by, any later phase — tell the
-     user the file was built and ask them to review it (see "Phase 2 — Exclusions
-     Review" or "Phase 3 — Navigation Map Review" below), then stop the turn; do not
-     proceed further until they confirm.
-   - **Otherwise:** set the phase's status to `"done"` with a `completed_at` timestamp,
-     save `state.json`, and report a one-line progress update to the user (e.g. "Phase 8
-     (Code Quality) done → 08-code-quality.md").
-7. **If the subagent's final message starts with `PHASE FAILED:`, or its expected
-   output file(s) don't exist:** set the phase's status to `"failed"` with an `error`
-   field containing the reason, save `state.json`, report the failure to the user, and
-   stop the loop. Do not dispatch later phases with missing prerequisite data.
-8. When every phase is `"done"`, tell the user the scan is complete and point them to
+   Then:
+   - **If the subagent succeeds** (its expected output file(s) now exist in the scan
+     folder): set the phase's status to `"awaiting_user_review"`, initialize its
+     `feedback` field to `[]`, save `state.json`, then run "Phase Review Loop" below to
+     present the output and ask for review — do not mark the phase `"done"` yet.
+   - **If the subagent's final message starts with `PHASE FAILED:`, or its expected
+     output file(s) don't exist:** set the phase's status to `"failed"` with an `error`
+     field containing the reason, save `state.json`, report the failure to the user, and
+     stop the loop. Do not dispatch later phases with missing prerequisite data.
+5. When every phase is `"done"`, tell the user the scan is complete and point them to
    `15-findings.md` and `16-upgrade-roadmap.md` in the scan folder.
 
 ## Phase 1 — Modernization Goals (runs here, not as a subagent)
@@ -169,46 +162,59 @@ useful input for a roadmap; "be more modern" is not.
 <!-- Organization-specific goals go here -->
 ```
 
-## Phase 2 — Exclusions Review (runs here, after the subagent)
+## Phase Review Loop (applies to Phases 2–16)
 
-The scan's source root is always the current working directory — there is no
-separate codebase or docs path to determine. Phase 2's `scan-phase` subagent builds
-`02-exclusions.md` by listing every file/directory name under the source root (no
-content reads) and judging, per candidate, whether it should be excluded from every
-later phase. This phase adds one more, in-conversation step before it counts as done:
-letting the user review and adjust the `Exclude` column — the same pattern Phase 3
-uses for its Directory Map. Because this review happens in-conversation, Phase 2 can
-never run in parallel with another phase, and Phase 3 must not start until it's
-resolved.
+Every phase from `02-exclusions` through `16-roadmap` goes through the same
+in-conversation review loop before it counts as `"done"`. Because this review happens
+in-conversation, a phase in `"awaiting_user_review"` or `"revising"` can never run in
+parallel with another phase, and no later phase may start until it resolves to
+`"done"`.
 
-1. **Status `"awaiting_user_review"`:** tell the user `02-exclusions.md` was built,
-   point them to its Exclusions table, and ask them to review/edit the `Exclude`
-   column (`yes`/`no` per row) and tell you when they're done — or confirm the
-   defaults as-is. Then stop; do not proceed further in this turn.
-2. Once the user confirms (with or without edits), set `phases["02-exclusions"].status`
-   to `"done"` with a `completed_at` timestamp and save `state.json`.
+The loop's states, held in `phases[<phase-key>]` in `state.json`:
 
-Note: `.git` and every `Scan-*` folder (this scan's own output folders, including this
-one) remain excluded from every later phase regardless of what the user sets in this
-table — that invariant is enforced directly by the `scan-phase` agent definition, not
-by the table's contents.
+- `"awaiting_user_review"` — the subagent has (re)written the phase's output file(s)
+  and the scan is paused, waiting for the user's review.
+- `"revising"` — the user raised issues on the last review round; a re-dispatch of the
+  subagent to address them is in flight or about to be.
+- `"done"` — the user confirmed the output; the phase is complete.
 
-## Phase 3 — Navigation Map Review (runs here, after the subagent)
+Each phase's state entry also carries a `feedback` array, one entry per review round
+the user raised issues on: `{ "text": "<what the user said>", "requested_at": "<ISO
+8601 timestamp>" }`. This is a full history, never overwritten — it lets a resumed
+session (after a context reset) see exactly what was already asked for and confirm the
+latest output addressed it.
 
-Phase 3's `scan-phase` subagent builds `03-navigation-map.md` as usual (Step 2 above),
-but this phase adds one more, in-conversation step before it counts as done: letting the
-user trim the Directory Map's `In Scope` column — a finer-grained, structural complement
-to the file/pattern exclusions gathered in Phase 2. Every row defaults to `yes`; any row
-the user sets to `no` is excluded from every phase from Phase 4 onward. Because this
-review happens in-conversation, Phase 3 can never run in parallel with another phase,
-and Phase 4 must not start until it's resolved.
+1. **Status `"awaiting_user_review"`:** tell the user the phase's output file(s) were
+   (re)built (point to the filename(s)), and ask them to review the content and either:
+   - confirm it's good to proceed — with or without their own direct edits made straight
+     to the file in the meantime (this is always allowed, and is the normal way to
+     resolve Phase 2's `Exclude` column or Phase 3's `In Scope` column, though prose
+     feedback works for those two just as well); or
+   - describe what's wrong or missing, in their own words.
+   Then stop the turn; do not proceed further until they respond.
+2. **If the user confirms:** set the phase's status to `"done"` with a `completed_at`
+   timestamp, save `state.json`, and continue the Step 2 loop (report a one-line
+   progress update, e.g. "Phase 8 (Code Quality) done → 08-code-quality.md").
+3. **If the user raises issues:** append `{ "text": "<their feedback, verbatim or
+   faithfully summarized>", "requested_at": "<now, ISO 8601>" }` to the phase's
+   `feedback` array, set its status to `"revising"`, and save `state.json`. Then
+   dispatch the `scan-phase` subagent again (same phase instruction file, scan folder,
+   and any extra inputs as the initial dispatch — see Step 2), additionally passing it:
+   - the absolute path(s) to the phase's existing output file(s)
+   - the full `feedback` array collected so far for this phase
+   telling it this is a revision: it must rewrite the output file(s) from scratch,
+   still fully conforming to the instruction file's Output section, incorporating
+   everything already observed plus whatever's needed to address every piece of
+   feedback. On success, set the phase's status back to `"awaiting_user_review"`, save
+   `state.json`, and repeat from step 1 (present the updated output for another review
+   round). On failure (`PHASE FAILED:` or missing output), set the phase's status to
+   `"failed"` with an `error` field, save `state.json`, report the failure, and stop
+   the loop.
 
-1. **Status `"awaiting_user_review"`:** tell the user `03-navigation-map.md` was built,
-   point them to its Directory Map table, and ask them to edit the `In Scope` column
-   (set rows to `no` to exclude them) and tell you when they're done — or to confirm the
-   defaults as-is. Then stop; do not proceed further in this turn.
-2. Once the user confirms (with or without edits), set `phases["03-navigation-map"].status`
-   to `"done"` with a `completed_at` timestamp and save `state.json`.
+Note: for `02-exclusions`, `.git` and every `Scan-*` folder (this scan's own output
+folders, including this one) remain excluded from every later phase regardless of what
+the table says or what feedback the user gives — that invariant is enforced directly by
+the `scan-phase` agent definition, not by the table's contents.
 
 ## Resuming after a context reset
 

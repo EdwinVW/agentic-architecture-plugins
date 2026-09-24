@@ -85,6 +85,9 @@ performed and how the scan is kept resumable — see [WORKFLOW.md](WORKFLOW.md).
   explicit recommendation on the best way forward.
 - **Resumable.** A scan can be paused and picked up again later without losing
   progress or repeating work, which keeps large engagements practical.
+- **Reviewable.** After every phase from Exclusions through the Upgrade Roadmap, you
+  review the output and can raise issues in your own words — the phase is re-run to
+  address them, as many rounds as you need, before the scan moves on.
 - **Token-efficient.** From Phase 4 onward, every phase is required to use the
   navigation map (and its user-confirmed exclusions) to decide what to ingest, instead
   of re-scanning the whole codebase — so cost stays proportional to what's actually
@@ -108,6 +111,7 @@ Before running a scan, ensure the following prerequisites are satisfied:
 
 | Version | Changes |
 |---|---|
+| 1.7.0 | Every phase from Exclusions (2) through Upgrade Roadmap (16) now goes through the same iterative Phase Review Loop: after the subagent writes its output, the scan pauses for you to confirm it or raise issues in your own words; issues are fed back into a re-dispatch of the subagent, which rewrites the output to address them, repeating for as many rounds as needed until you confirm. This replaces the one-shot, non-iterative review Phase 2 and 3 previously had (direct table editing is still supported there too, alongside prose feedback). Each phase's `state.json` entry gains a `feedback` array (full history of issues raised) and moves through `pending → awaiting_user_review → (revising ↔ awaiting_user_review) → done`. |
 | 1.7.0 | Phase 2 (Exclusions) is now a dispatched `scan-phase` subagent run, like every other analysis phase, instead of running inline in the orchestrator. It builds a filenames-only (no content reads) listing of the whole source root, judges which directories/patterns should be excluded using globs, and writes `02-exclusions.md` as a table (`Exclusion`, `Rationale`, `Exclude (yes\|no)`); the scan then pauses for the user to review/edit that table before Phase 3 starts. `scope_exclusions` no longer exists in `state.json` — every phase now honors `02-exclusions.md` directly, and `.git`/every `Scan-*` folder remain hard-coded as always excluded regardless of the table's contents. |
 | 1.6.0 | Phase 11 (CI/CD Maturity) now also checks for security gates in the pipeline: dependency/SCA vulnerability scanning, SAST, secret scanning, container/image scanning, IaC scanning, branch protection/required reviews, and artifact signing/provenance. The scan no longer assumes a separate codebase path and docs path; it always treats the current working directory as containing everything to scan, and Step 1 now stops with instructions if that directory is empty. No phase after Phase 3 assumes any predetermined structure within it — Phase 3 discovers whatever structure actually exists. |
 | 1.5.0 | Phase 5 (Subsystems) now only identifies subsystems; it no longer describes how they communicate. That moved into Phase 7, renamed from "Architecture Style" to "Architecture and Integrations", which now covers both architecture style and cross-subsystem communication/integrations (with the system diagram). |
