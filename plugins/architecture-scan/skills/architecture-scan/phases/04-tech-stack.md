@@ -12,7 +12,6 @@ manifest/config/lockfiles and top-level structure rather than reading full sourc
 files.
 
 ## Inputs
-- `codebase_path` (from state.json, supplied in your dispatch prompt)
 - `scope_exclusions` (from state.json — do not scan these paths)
 - `03-navigation-map.md` (primary index — skip any row marked `In Scope: no`)
 

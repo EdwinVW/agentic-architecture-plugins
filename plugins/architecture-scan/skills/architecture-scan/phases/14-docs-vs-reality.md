@@ -7,7 +7,9 @@ reality — and separately flag places where the code implements something with 
 corresponding documentation at all.
 
 ## Inputs
-- Documentation under `docs_path`
+- Documentation the navigation map points to (there is no predetermined docs
+  location — use whatever directories/files `03-navigation-map.md` identified as
+  documentation, wherever they live within the scanned folder)
 - `03-navigation-map.md`, `04-tech-stack.md`, `05-subsystems.md`, `06-domains.md`,
   `07-architecture-and-integrations.md`, `08-code-quality.md`, `09-test-coverage.md`,
   `10-security-posture.md`, `11-cicd-maturity.md`, `12-operational-readiness.md`,
@@ -36,8 +38,9 @@ Significant subsystems, domains, or architectural decisions found in code (per P
 would need this to safely make changes.
 
 ## Documentation Coverage Gaps
-If `docs_path` contained little or no relevant documentation at all, state that
-plainly as a finding — an empty or sparse docs folder is itself a maturity signal.
+If the navigation map found little or no relevant documentation anywhere in the
+scanned folder, state that plainly as a finding — little or no documentation is
+itself a maturity signal.
 ```
 
 ## Evidence Rules

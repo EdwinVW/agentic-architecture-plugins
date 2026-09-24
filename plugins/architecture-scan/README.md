@@ -23,6 +23,12 @@ following commands:
 Once installed, invoke it in any project with `/architecture-scan` (or by describing what
 you want, e.g. "scan this codebase's architecture").
 
+The scan always assumes the current working directory already contains everything you
+want assessed — source code, infra-as-code, documentation, reports, or anything else
+relevant, in whatever structure it naturally has. Place all of that material in one
+folder and start the scan from inside it; if the folder is empty, the scan stops with
+instructions instead of proceeding.
+
 ## What you get
 
 Two reports, written in plain language and backed by concrete evidence from your own
@@ -88,7 +94,7 @@ performed and how the scan is kept resumable — see [WORKFLOW.md](WORKFLOW.md).
 
 | Version | Changes |
 |---|---|
-| 1.6.0 | Phase 11 (CI/CD Maturity) now also checks for security gates in the pipeline: dependency/SCA vulnerability scanning, SAST, secret scanning, container/image scanning, IaC scanning, branch protection/required reviews, and artifact signing/provenance. |
+| 1.6.0 | Phase 11 (CI/CD Maturity) now also checks for security gates in the pipeline: dependency/SCA vulnerability scanning, SAST, secret scanning, container/image scanning, IaC scanning, branch protection/required reviews, and artifact signing/provenance. The scan no longer assumes a separate codebase path and docs path; it always treats the current working directory as containing everything to scan, and Step 1 now stops with instructions if that directory is empty. No phase after Phase 3 assumes any predetermined structure within it — Phase 3 discovers whatever structure actually exists. |
 | 1.5.0 | Phase 5 (Subsystems) now only identifies subsystems; it no longer describes how they communicate. That moved into Phase 7, renamed from "Architecture Style" to "Architecture and Integrations", which now covers both architecture style and cross-subsystem communication/integrations (with the system diagram). |
 | 1.4.0 | It's now a hard requirement, enforced directly in the `scan-phase` agent definition, that every phase from Phase 5 onward uses the Phase 4 navigation map as the primary index for what to ingest from the codebase, and never reads anything under a directory the user marked `In Scope: no`. Previously this was only followed when a phase's own instruction file asked for it. |
 | 1.3.0 | Phase 15's findings (Risks & Issues, and Gaps) are now each assigned a unique finding number, with a summary table (ordered most critical first) added above the detailed list. Later phases, including the roadmap (Phase 16), now cite findings by this number instead of only by source phase file. |

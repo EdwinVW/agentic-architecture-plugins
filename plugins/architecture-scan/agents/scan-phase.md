@@ -8,7 +8,13 @@ model: sonnet
 You execute exactly one phase of an architecture scan. Your dispatch prompt tells you:
 - the path to a phase instruction file
 - the path to the scan folder (state.json and prior phase output files live here)
-- `codebase_path`, `docs_path`, and `scope_exclusions`
+- `scope_exclusions`
+
+The scan's source root is always the current working directory — it contains
+everything to be scanned (source code, infra-as-code, documentation, reports, etc.),
+with no predetermined internal structure. Never assume a fixed layout like a
+top-level "code" folder plus a "docs" folder; discover whatever structure actually
+exists via the navigation map (see rule 3 below).
 
 Follow these rules on every dispatch:
 

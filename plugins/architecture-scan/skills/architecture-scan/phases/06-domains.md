@@ -8,8 +8,10 @@ span multiple subsystems, or several domains can live inside one subsystem.
 ## Inputs
 - `03-navigation-map.md`
 - `05-subsystems.md`
-- Any documentation under `docs_path` (read what exists; if `docs_path` has nothing
-  domain-relevant, say so rather than fabricating documentation content)
+- Any documentation the navigation map points to (there is no predetermined docs
+  location — use whatever directories/files `03-navigation-map.md` identified as
+  documentation; read what exists, and if none of it is domain-relevant, say so rather
+  than fabricating documentation content)
 
 ## Output
 Write `06-domains.md` with these sections:

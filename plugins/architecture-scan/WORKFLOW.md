@@ -14,7 +14,7 @@ here runs inside Claude Code itself.
 | Component | Location | Role |
 |---|---|---|
 | **`architecture-scan` skill** | `skills/architecture-scan/SKILL.md` | The orchestrator. Runs Phase 1 (Modernization Goals) and Phase 2 (Exclusions) directly, then drives a control loop that dispatches one phase at a time and tracks progress in `state.json`. Also handles Phase 3's in-conversation navigation-map review step after its subagent runs. |
-| **`scan-phase` subagent** | `agents/scan-phase.md` | A single generic worker, dispatched fresh for every phase (3–16). It reads one phase instruction file, does the work that file describes, and writes that phase's output file(s). It never touches `state.json` and never dispatches subagents of its own. From Phase 4 onward, it is hard-wired to use `03-navigation-map.md` as the primary index for what to ingest, and to never read anything under a Directory Map row marked `In Scope: no`. |
+| **`scan-phase` subagent** | `agents/scan-phase.md` | A single generic worker, dispatched fresh for every phase (3–16). It reads one phase instruction file, does the work that file describes, and writes that phase's output file(s). It never touches `state.json` and never dispatches subagents of its own. From Phase 4 onward, it is hard-wired to use `03-navigation-map.md` as the primary index for what to ingest, and to never read anything under a Directory Map row marked `In Scope: no`. It never assumes a predetermined internal structure (e.g. a fixed "code" folder plus a "docs" folder) — the scan's source root is always the current working directory, and its structure is discovered by Phase 3, not assumed by any later phase. |
 | **Phase instruction files** | `skills/architecture-scan/phases/*.md` | One file per subagent-run phase (14 files), each defining that phase's goal, required inputs, output template, and evidence rules. This is where the actual "what to look for" logic lives — adding, removing, or tuning a phase means editing one of these files, never the skill or the subagent. |
 
 Using a fresh subagent per phase keeps each phase's context small and focused: a phase
@@ -42,9 +42,10 @@ Unlike every other phase, Phases 1 and 2 have no instruction file under
   to keep large codebase reads out of the orchestrator's context. Phases 1 and 2
   never touch the codebase, so that isolation buys nothing here — running them
   inline is both simpler and cheaper.
-- `state.json` doesn't exist until Phase 2 confirms `codebase_path`, `docs_path`,
-  and `scope_exclusions` (see "Resumability" below), so there is no scan folder
-  yet for a subagent to write phase output into even if one were dispatched.
+- `state.json` doesn't exist until Step 1 confirms there is something to scan and
+  creates the scan folder, and Phase 2 confirms `scope_exclusions` (see
+  "Resumability" below) — so there is no scan folder yet for a subagent to write
+  phase output into even if one were dispatched.
 
 Every phase from 3 onward reads or writes files under the scan folder and/or the
 codebase, which is exactly the kind of work the generic `scan-phase` subagent and
@@ -53,7 +54,7 @@ its per-phase instruction file are built for.
 ```mermaid
 flowchart TD
     U1(["User input:<br/>modernization goals"]) --> P1["Phase 1 — Modernization Goals<br/>(in-conversation)"]
-    P1 --> U2(["User input:<br/>codebase/docs path,<br/>file exclusions"])
+    P1 --> U2(["User input:<br/>file/pattern exclusions"])
     U2 --> P2["Phase 2 — Exclusions<br/>(in-conversation)"]
     P2 --> P3["Phase 3 — Navigation Map<br/>(subagent)"]
     P3 --> U3(["User input:<br/>confirm/edit<br/>navigation map scope"])
@@ -89,8 +90,8 @@ column after Phase 3. Every phase from 4 through 16 runs unattended.
 | # | Phase | Goal | Reads | Writes |
 |---|---|---|---|---|
 | 1 | Modernization Goals | Gather the organization's actual modernization goals from the user, up front, so later trade-offs can be weighed against them. | User input | `01-goals.md`, `state.json` |
-| 2 | Exclusions | Confirm codebase path, docs path, and coarse file/pattern exclusions with the user before spending any tokens on scanning. | User input, working directory | `02-exclusions.md`, `state.json` |
-| 3 | Navigation Map | Build the index every later phase uses instead of re-exploring the codebase — a directory table (with an `In Scope` column) with purpose summaries, key entry points, and build/deploy config locations. Pauses in-conversation after the subagent runs so the user can mark directories out of scope before Phase 4 starts. | Codebase root directly (no prior phase output exists yet) | `03-navigation-map.md` |
+| 2 | Exclusions | Confirm coarse file/pattern exclusions with the user before spending any tokens on scanning. The scan's source root is always the current working directory — there is no separate codebase/docs path to configure. | User input, working directory | `02-exclusions.md`, `state.json` |
+| 3 | Navigation Map | Build the index every later phase uses instead of re-exploring the codebase — a directory table (with an `In Scope` column) with purpose summaries, key entry points, and build/deploy config locations. Discovers whatever internal structure the current working directory actually has (source, IaC, docs, reports, etc., in any arrangement); no phase assumes a predetermined layout. Pauses in-conversation after the subagent runs so the user can mark directories out of scope before Phase 4 starts. | Current working directory directly (no prior phase output exists yet) | `03-navigation-map.md` |
 | 4 | Tech Stack | Identify every language, runtime, framework, package manager, and major dependency in use, per subsystem if the repo is polyglot, scoped to the directories the navigation map marked in scope. | Nav map | `04-tech-stack.md` |
 | 5 | Subsystems | Identify independently deployable/runnable units — the structural building blocks. | Nav map, tech stack | `05-subsystems.md` |
 | 6 | Domains | Identify business/functional domains, independent of subsystem boundaries. | Nav map, subsystems, provided docs | `06-domains.md` |
@@ -136,9 +137,7 @@ one markdown file per phase plus `state.json`.
 {
   "scan_folder": "Scan-2026-09-22",
   "created": "2026-09-22T06:00:00Z",
-  "codebase_path": "/absolute/path/to/customer/repo",
-  "docs_path": "/absolute/path/to/customer/docs",
-  "scope_exclusions": ["node_modules", "vendor", "*.generated.cs"],
+  "scope_exclusions": ["node_modules", "vendor", "*.generated.cs", "Scan-*"],
   "phases": {
     "01-goals": { "status": "done", "completed_at": "2026-09-22T06:05:00Z" },
     "02-exclusions": { "status": "done", "completed_at": "2026-09-22T06:07:00Z" },
@@ -160,9 +159,11 @@ one markdown file per phase plus `state.json`.
 }
 ```
 
-`scan_folder`, `created`, `codebase_path`, `docs_path`, and `scope_exclusions` are set
-once the folder is created and Phase 2 confirms them (they start out `null`); every
-entry under `phases` starts as `{ "status": "pending" }` for all 16 phases. A phase
+`scan_folder` and `created` are set when the folder is created in Step 1;
+`scope_exclusions` is set once Phase 2 confirms it (it starts out `null`, and always
+ends up including every `Scan-*` folder so the scan never reads its own prior output
+as source material); every entry under `phases` starts as `{ "status": "pending" }`
+for all 16 phases. A phase
 moves to `"done"` with a `completed_at` timestamp on success, or to `"failed"` with an
 `error` field on failure — phase completion is atomic and phase-level, so a crash or
 interruption mid-phase just means that one phase re-runs from scratch. Two phases use

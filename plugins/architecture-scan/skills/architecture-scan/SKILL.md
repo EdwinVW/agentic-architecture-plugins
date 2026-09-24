@@ -10,9 +10,24 @@ Exclusions) run in this conversation directly. Phases 3–16 each run as one dis
 `scan-phase` subagent, parameterized by an instruction file under this skill's own `phases/`
 directory.
 
-## Step 1 — Find or create the scan folder
+## Step 1 — Verify there is something to scan, then find or create the scan folder
 
-Look in the current working directory for folders matching `Scan-*`.
+This scan always assumes the current working directory already contains everything
+that should be scanned — source code, infra-as-code, documentation, reports, or
+anything else relevant. There is no separate "codebase path" or "docs path" to
+configure; the current folder *is* the scan's entire source of truth.
+
+1. List the current working directory. If it contains nothing at all, or contains
+   only pre-existing `Scan-*` folders from earlier runs (i.e. there is no actual
+   source material to scan), stop immediately — do not create a scan folder or
+   `state.json` — and show the user this warning:
+
+   > No sources found in the current folder. This scan reads everything to assess
+   > from the current working directory — place all the material you want scanned
+   > (source code, infra-as-code, documentation, reports, etc.) into one folder, then
+   > start the scan from inside that folder.
+
+2. Otherwise, look in the current working directory for folders matching `Scan-*`.
 
 - **None found:** determine the folder name to use — `Scan-<YYYY-MM-DD>` (today's date)
   by default. Create that folder now and write an initial `state.json`:
@@ -21,8 +36,6 @@ Look in the current working directory for folders matching `Scan-*`.
 {
   "scan_folder": "Scan-<YYYY-MM-DD>",
   "created": "<ISO 8601 timestamp>",
-  "codebase_path": null,
-  "docs_path": null,
   "scope_exclusions": null,
   "phases": {
     "01-goals": { "status": "pending" },
@@ -45,8 +58,8 @@ Look in the current working directory for folders matching `Scan-*`.
 }
 ```
 
-  Then proceed to Step 2. `codebase_path`, `docs_path`, and `scope_exclusions` stay
-  `null` until Phase 2 (Exclusions) confirms them.
+  Then proceed to Step 2. `scope_exclusions` stays `null` until Phase 2
+  (Exclusions) confirms it.
 - **One found:** read its `state.json`, proceed to Step 2.
 - **More than one found:** ask the user which one to resume (list the folder names and
   each one's `created` timestamp from its `state.json`).
@@ -78,7 +91,7 @@ Repeat until every key in `phases` is `"done"`, or a phase fails:
      (the directory containing this SKILL.md file — Claude Code provides this as
      context when the skill is invoked), and pass the resulting absolute path
    - the scan folder's absolute path
-   - `codebase_path`, `docs_path`, `scope_exclusions` from `state.json`
+   - `scope_exclusions` from `state.json`
    - for `16-roadmap` specifically: also pass the absolute path to `01-goals.md`
 6. **If the subagent succeeds** (its expected output file(s) now exist in the scan
    folder):
@@ -157,20 +170,21 @@ useful input for a roadmap; "be more modern" is not.
 
 ## Phase 2 — Exclusions (runs here, not as a subagent)
 
-1. Determine a candidate codebase path: use the path the user gave as a skill argument
-   or in their message; otherwise propose the current working directory.
-2. Determine a candidate docs path: look for a `docs/`, `documentation/`, or similar
-   directory near the candidate codebase path; if none is obvious, ask the user.
-3. Propose exclusions: `.git`, dependency directories (`node_modules`, `vendor`,
+The scan's source root is always the current working directory — there is no
+separate codebase or docs path to determine. This phase only narrows down which
+parts of that directory to leave out.
+
+1. Propose exclusions: `.git`, dependency directories (`node_modules`, `vendor`,
    `bin`, `obj`, `target`, `venv`, `.venv`), build output directories (`dist`, `build`),
-   and any generated-code patterns you can see (e.g. `*.generated.*`, `*_pb2.py`).
-4. Present the candidate codebase path, docs path, and exclusions to the user and ask
-   them to confirm or adjust. Do not proceed past this step without an explicit
-   confirmation.
-5. Once confirmed, write `02-exclusions.md` describing the confirmed exclusions and rationale.
-   Update `state.json`: set `codebase_path`, `docs_path`, and `scope_exclusions` to the
-   confirmed values, and set `phases["02-exclusions"].status` to `"done"` with a
-   `completed_at` timestamp. Save `state.json`.
+   any generated-code patterns you can see (e.g. `*.generated.*`, `*_pb2.py`), and
+   every `Scan-*` folder (this scan's own output folders, including this one, are
+   never scanned as source material — always excluded regardless of user input).
+2. Present the candidate exclusions to the user and ask them to confirm or adjust. Do
+   not proceed past this step without an explicit confirmation.
+3. Once confirmed, write `02-exclusions.md` describing the confirmed exclusions and rationale.
+   Update `state.json`: set `scope_exclusions` to the confirmed values (always
+   including every `Scan-*` folder), and set `phases["02-exclusions"].status` to
+   `"done"` with a `completed_at` timestamp. Save `state.json`.
 
 ## Phase 3 — Navigation Map Review (runs here, after the subagent)
 

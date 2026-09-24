@@ -8,7 +8,9 @@ without a fresh directory walk. This is also the first analysis phase — no pri
 phase output exists yet, so explore the codebase root directly.
 
 ## Inputs
-- `codebase_path` (from state.json, supplied in your dispatch prompt)
+- The current working directory (the scan's source root — it contains everything to
+  be scanned, with no predetermined internal structure; this phase's job is to
+  discover that structure)
 - `scope_exclusions` (from state.json — do not scan these paths)
 - `02-exclusions.md` in the scan folder, for any scope notes
 
@@ -23,8 +25,12 @@ directories do, so they must not depend on being *found* by a code-oriented sear
 Before building the Directory Map:
 
 1. Run a non-recursive directory listing (e.g. `ls`, or `find <path> -maxdepth 1`) of
-   `codebase_path` itself, and of every immediate subdirectory that itself contains
-   further subdirectories (e.g. `src/`).
+   the current working directory itself, and of every immediate subdirectory that
+   itself contains further subdirectories (e.g. `src/`). Do not assume any
+   predetermined structure (such as a fixed top-level "code" folder plus a "docs"
+   folder) going in — this listing is how that structure gets discovered, whatever
+   shape it turns out to have (a single source tree, several independent top-level
+   folders, source and documentation interleaved, etc.).
 2. Record every entry returned, excluding only entries matched by `scope_exclusions`.
 3. Do this regardless of file type or extension — a directory containing only YAML,
    SQL, `.conf`, or shell/PowerShell scripts is just as significant as one containing
@@ -89,10 +95,10 @@ does exist in the listing, the claim is false; describe what you actually found
 instead.
 
 ## Evidence Rules
-Every directory/file listed must be a path that actually exists in `codebase_path` —
-verify with a directory listing, don't infer paths from naming conventions in other
-codebases. If a directory's purpose isn't obvious from its name, open one representative
-file inside it to confirm before describing its purpose.
+Every directory/file listed must be a path that actually exists under the current
+working directory — verify with a directory listing, don't infer paths from naming
+conventions in other codebases. If a directory's purpose isn't obvious from its name,
+open one representative file inside it to confirm before describing its purpose.
 
 ## Scoping Role
 After you write this file, the orchestrator pauses the scan so the user can review the
