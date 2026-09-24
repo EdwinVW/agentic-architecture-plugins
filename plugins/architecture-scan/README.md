@@ -90,6 +90,20 @@ performed and how the scan is kept resumable — see [WORKFLOW.md](WORKFLOW.md).
   of re-scanning the whole codebase — so cost stays proportional to what's actually
   relevant, even on very large repos.
 
+## Preparation
+
+Before running a scan, ensure the following prerequisites are satisfied:
+
+- You have defined the modernization goals for the scan and are ready to provide these when prompted.
+- You have a working copy of the sources (source-code, infra-as-code, documentation, etc.) in a separate folder (we call this the 'sources' folder).
+- Any sensitive or irrelevant directories are removed.
+- All documentation is in a format that can be ingested by the scan.
+  - Supported formats include Markdown, reStructuredText, and plain text.
+  - Office documents are not supported and should be converted to a supported format if needed. Another approach is to install the Anthropic `document-skills` plugin, which can handle Office documents.
+  - Images are supported but should be kept to a minimum.
+- You have sufficient permissions to read all files and directories in the codebase.
+- You run the scan in the sources folder.
+
 ## Releases
 
 | Version | Changes |
