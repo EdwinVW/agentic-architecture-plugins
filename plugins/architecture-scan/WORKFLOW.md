@@ -13,9 +13,9 @@ here runs inside Claude Code itself.
 
 | Component | Location | Role |
 |---|---|---|
-| **`architecture-scan` skill** | `skills/architecture-scan/SKILL.md` | The orchestrator. Runs Phase 1 (Modernization Goals) and Phase 2 (Exclusions) directly, then drives a control loop that dispatches one phase at a time and tracks progress in `state.json`. Also handles Phase 3's in-conversation navigation-map review step after its subagent runs. |
-| **`scan-phase` subagent** | `agents/scan-phase.md` | A single generic worker, dispatched fresh for every phase (3–16). It reads one phase instruction file, does the work that file describes, and writes that phase's output file(s). It never touches `state.json` and never dispatches subagents of its own. From Phase 4 onward, it is hard-wired to use `03-navigation-map.md` as the primary index for what to ingest, and to never read anything under a Directory Map row marked `In Scope: no`. It never assumes a predetermined internal structure (e.g. a fixed "code" folder plus a "docs" folder) — the scan's source root is always the current working directory, and its structure is discovered by Phase 3, not assumed by any later phase. |
-| **Phase instruction files** | `skills/architecture-scan/phases/*.md` | One file per subagent-run phase (14 files), each defining that phase's goal, required inputs, output template, and evidence rules. This is where the actual "what to look for" logic lives — adding, removing, or tuning a phase means editing one of these files, never the skill or the subagent. |
+| **`architecture-scan` skill** | `skills/architecture-scan/SKILL.md` | The orchestrator. Runs Phase 1 (Modernization Goals) directly, then drives a control loop that dispatches one phase at a time and tracks progress in `state.json`. Also handles Phase 2's in-conversation exclusions review and Phase 3's in-conversation navigation-map review, each right after that phase's subagent runs. |
+| **`scan-phase` subagent** | `agents/scan-phase.md` | A single generic worker, dispatched fresh for every phase (2–16). It reads one phase instruction file, does the work that file describes, and writes that phase's output file(s). It never touches `state.json` and never dispatches subagents of its own. `.git` and every `Scan-*` folder are hard-wired as always out of scope, on every phase including Phase 2 itself. From Phase 3 onward, it is hard-wired to also honor `02-exclusions.md`, and from Phase 4 onward to use `03-navigation-map.md` as the primary index for what to ingest and to never read anything under a Directory Map row marked `In Scope: no`. It never assumes a predetermined internal structure (e.g. a fixed "code" folder plus a "docs" folder) — the scan's source root is always the current working directory, and its structure is discovered by Phases 2–3, not assumed by any later phase. |
+| **Phase instruction files** | `skills/architecture-scan/phases/*.md` | One file per subagent-run phase (15 files), each defining that phase's goal, required inputs, output template, and evidence rules. This is where the actual "what to look for" logic lives — adding, removing, or tuning a phase means editing one of these files, never the skill or the subagent. |
 
 Using a fresh subagent per phase keeps each phase's context small and focused: a phase
 only ever reads the specific prior outputs it's told to depend on, never the whole
@@ -29,34 +29,36 @@ definition, not something each phase instruction file has to ask for separately 
 
 ## The 16 phases
 
-Unlike every other phase, Phases 1 and 2 have no instruction file under
-`skills/architecture-scan/phases/` — their logic lives directly in
+Unlike every other phase, Phase 1 has no instruction file under
+`skills/architecture-scan/phases/` — its logic lives directly in
 `skills/architecture-scan/SKILL.md`. This is deliberate, not an oversight:
 
-- Both phases are pure user-interaction turns (gathering goals, confirming
-  exclusions) with no codebase ingestion at all, so there is nothing for a
-  `scan-phase` subagent's scoped-ingestion machinery to do — dispatching a
-  subagent just to ask the user two questions would add a round trip for no
-  benefit.
-- Dispatching a fresh subagent per phase (as Phases 3–16 do) exists specifically
-  to keep large codebase reads out of the orchestrator's context. Phases 1 and 2
-  never touch the codebase, so that isolation buys nothing here — running them
-  inline is both simpler and cheaper.
+- Phase 1 is a pure user-interaction turn (gathering modernization goals) with no
+  codebase ingestion at all, so there is nothing for a `scan-phase` subagent's
+  scoped-ingestion machinery to do — dispatching a subagent just to ask the user a
+  question would add a round trip for no benefit.
+- Dispatching a fresh subagent per phase (as Phases 2–16 do) exists specifically
+  to keep large codebase reads out of the orchestrator's context. Phase 1 never
+  touches the codebase, so that isolation buys nothing here — running it inline is
+  both simpler and cheaper.
 - `state.json` doesn't exist until Step 1 confirms there is something to scan and
-  creates the scan folder, and Phase 2 confirms `scope_exclusions` (see
-  "Resumability" below) — so there is no scan folder yet for a subagent to write
-  phase output into even if one were dispatched.
+  creates the scan folder — so there is no scan folder yet for a subagent to write
+  phase output into even if one were dispatched during Phase 1.
 
-Every phase from 3 onward reads or writes files under the scan folder and/or the
-codebase, which is exactly the kind of work the generic `scan-phase` subagent and
-its per-phase instruction file are built for.
+Phase 2 onward reads or writes files under the scan folder and/or the codebase,
+which is exactly the kind of work the generic `scan-phase` subagent and its
+per-phase instruction file are built for. Phase 2 (Exclusions) and Phase 3
+(Navigation Map) each still pause for an in-conversation review step right after
+their subagent runs — that review itself is handled by the orchestrator, not a
+subagent, for the same reason Phase 1 is: it's pure user interaction with no
+codebase ingestion.
 
 ```mermaid
 flowchart TD
     U1(["User input:<br/>modernization goals"]) --> P1["Phase 1 — Modernization Goals<br/>(in-conversation)"]
-    P1 --> U2(["User input:<br/>file/pattern exclusions"])
-    U2 --> P2["Phase 2 — Exclusions<br/>(in-conversation)"]
-    P2 --> P3["Phase 3 — Navigation Map<br/>(subagent)"]
+    P1 --> P2["Phase 2 — Exclusions<br/>(subagent)"]
+    P2 --> U2(["User input:<br/>confirm/edit<br/>exclusions list"])
+    U2 --> P3["Phase 3 — Navigation Map<br/>(subagent)"]
     P3 --> U3(["User input:<br/>confirm/edit<br/>navigation map scope"])
     U3 --> P4
 
@@ -79,18 +81,18 @@ flowchart TD
     classDef userInput fill:#fff3cd,stroke:#b38600,stroke-width:1px;
     classDef conversation fill:#d4edda,stroke:#2e7d32,stroke-width:1px;
     class U1,U2,U3 userInput;
-    class P1,P2 conversation;
+    class P1 conversation;
 ```
 
 Diamond-free callouts (yellow) mark the three points where the scan pauses for
-user input: gathering modernization goals before Phase 1, confirming
-exclusions before Phase 2, and reviewing the navigation map's `In Scope`
+user input: gathering modernization goals before Phase 1, reviewing the exclusions
+list's `Exclude` column after Phase 2, and reviewing the navigation map's `In Scope`
 column after Phase 3. Every phase from 4 through 16 runs unattended.
 
 | # | Phase | Goal | Reads | Writes |
 |---|---|---|---|---|
 | 1 | Modernization Goals | Gather the organization's actual modernization goals from the user, up front, so later trade-offs can be weighed against them. | User input | `01-goals.md`, `state.json` |
-| 2 | Exclusions | Confirm coarse file/pattern exclusions with the user before spending any tokens on scanning. The scan's source root is always the current working directory — there is no separate codebase/docs path to configure. | User input, working directory | `02-exclusions.md`, `state.json` |
+| 2 | Exclusions | Build a filenames-only (no content reads) listing of the source root, judge which directories/patterns should be excluded from every later phase, and let the user review/adjust the resulting list before spending any tokens on content-level scanning. The scan's source root is always the current working directory — there is no separate codebase/docs path to configure. Pauses in-conversation after the subagent runs so the user can edit the `Exclude` column before Phase 3 starts. | Current working directory directly (no prior phase output exists yet) | `02-exclusions.md` |
 | 3 | Navigation Map | Build the index every later phase uses instead of re-exploring the codebase — a directory table (with an `In Scope` column) with purpose summaries, key entry points, and build/deploy config locations. Discovers whatever internal structure the current working directory actually has (source, IaC, docs, reports, etc., in any arrangement); no phase assumes a predetermined layout. Pauses in-conversation after the subagent runs so the user can mark directories out of scope before Phase 4 starts. | Current working directory directly (no prior phase output exists yet) | `03-navigation-map.md` |
 | 4 | Tech Stack | Identify every language, runtime, framework, package manager, and major dependency in use, per subsystem if the repo is polyglot, scoped to the directories the navigation map marked in scope. | Nav map | `04-tech-stack.md` |
 | 5 | Subsystems | Identify independently deployable/runnable units — the structural building blocks. | Nav map, tech stack | `05-subsystems.md` |
@@ -116,17 +118,20 @@ the phase chain to a real location in the code.
 
 ### Scoped ingestion (token cost control)
 
-From Phase 4 onward, `03-navigation-map.md` is the primary index used to decide what
-to ingest from the codebase for that phase's analysis — this is a hard requirement
-enforced by the `scan-phase` agent definition itself, so it applies to every phase
-after Phase 3 regardless of what that phase's own instruction file says. A phase must
+`.git` and every `Scan-*` folder are hard-wired as always out of scope, on every phase
+including Phase 2 itself, regardless of any file's contents. From Phase 3 onward, every
+phase must also honor `02-exclusions.md`: any row marked `Exclude: yes` is out of scope
+for that phase and everything after it — a hard requirement enforced by the
+`scan-phase` agent definition itself, not something each phase instruction file has to
+ask for. From Phase 4 onward, `03-navigation-map.md` is additionally the primary index
+used to decide what to ingest from the codebase for that phase's analysis. A phase must
 not do an unscoped recursive read of the codebase; every file it opens must trace back
 to something the navigation map or a prior phase's output pointed it at. Any Directory
 Map row the user marked `In Scope: no` during the Phase 3 review (see below) is
 permanently excluded from every phase from Phase 4 onward — the same as Phase 2's
-file/pattern exclusions, just at directory granularity. This is what keeps large,
-sprawling codebases affordable to scan: only the parts the navigation map says matter
-are ever read.
+exclusions list, just at directory granularity. This is what keeps large, sprawling
+codebases affordable to scan: only the parts `02-exclusions.md` and the navigation map
+say matter are ever read.
 
 ## Resumability
 
@@ -137,7 +142,6 @@ one markdown file per phase plus `state.json`.
 {
   "scan_folder": "Scan-2026-09-22",
   "created": "2026-09-22T06:00:00Z",
-  "scope_exclusions": ["node_modules", "vendor", "*.generated.cs", "Scan-*"],
   "phases": {
     "01-goals": { "status": "done", "completed_at": "2026-09-22T06:05:00Z" },
     "02-exclusions": { "status": "done", "completed_at": "2026-09-22T06:07:00Z" },
@@ -159,21 +163,19 @@ one markdown file per phase plus `state.json`.
 }
 ```
 
-`scan_folder` and `created` are set when the folder is created in Step 1;
-`scope_exclusions` is set once Phase 2 confirms it (it starts out `null`, and always
-ends up including every `Scan-*` folder so the scan never reads its own prior output
-as source material); every entry under `phases` starts as `{ "status": "pending" }`
-for all 16 phases. A phase
-moves to `"done"` with a `completed_at` timestamp on success, or to `"failed"` with an
-`error` field on failure — phase completion is atomic and phase-level, so a crash or
-interruption mid-phase just means that one phase re-runs from scratch. Two phases use
+`scan_folder` and `created` are set when the folder is created in Step 1; every entry
+under `phases` starts as `{ "status": "pending" }` for all 16 phases. A phase moves to
+`"done"` with a `completed_at` timestamp on success, or to `"failed"` with an `error`
+field on failure — phase completion is atomic and phase-level, so a crash or
+interruption mid-phase just means that one phase re-runs from scratch. Three phases use
 extra in-between statuses of their own: Phase 1 moves through
 `pending → awaiting_user_fill → awaiting_clarity_review → done` while the user fills in
-and then reviews the clarity of their modernization goals, and Phase 3 sits in
-`awaiting_user_review` between its subagent finishing and `done`, until the user
-confirms (or edits) the navigation map's `In Scope` column. No later phase is dispatched
-while a phase is in one of these in-between states. Only the orchestrating skill ever
-reads or writes `state.json` — the `scan-phase` subagent never touches it.
+and then reviews the clarity of their modernization goals; Phase 2 and Phase 3 each sit
+in `awaiting_user_review` between their subagent finishing and `done`, until the user
+confirms (or edits) the exclusions list's `Exclude` column (Phase 2) or the navigation
+map's `In Scope` column (Phase 3). No later phase is dispatched while a phase is in one
+of these in-between states. Only the orchestrating skill ever reads or writes
+`state.json` — the `scan-phase` subagent never touches it.
 
 Because `state.json` is the single source of truth for progress, the scan survives a
 cleared context window or a restarted session with no loss of work: re-invoking the

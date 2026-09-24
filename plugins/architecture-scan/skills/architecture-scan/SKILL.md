@@ -5,10 +5,12 @@ description: Run (or resume) a generic architecture/codebase assessment scan. Us
 
 # Architecture Scan Orchestrator
 
-You drive a 16-phase (1–16) architecture/codebase scan. Phases 1–2 (Modernization Goals,
-Exclusions) run in this conversation directly. Phases 3–16 each run as one dispatch of the
-`scan-phase` subagent, parameterized by an instruction file under this skill's own `phases/`
-directory.
+You drive a 16-phase (1–16) architecture/codebase scan. Phase 1 (Modernization Goals)
+runs in this conversation directly. Phases 2–16 each run as one dispatch of the
+`scan-phase` subagent, parameterized by an instruction file under this skill's own
+`phases/` directory. Phases 2 (Exclusions) and 3 (Navigation Map) each add an
+in-conversation review step right after their subagent runs, pausing the scan for user
+input before the next phase starts.
 
 ## Step 1 — Verify there is something to scan, then find or create the scan folder
 
@@ -36,7 +38,6 @@ configure; the current folder *is* the scan's entire source of truth.
 {
   "scan_folder": "Scan-<YYYY-MM-DD>",
   "created": "<ISO 8601 timestamp>",
-  "scope_exclusions": null,
   "phases": {
     "01-goals": { "status": "pending" },
     "02-exclusions": { "status": "pending" },
@@ -58,8 +59,7 @@ configure; the current folder *is* the scan's entire source of truth.
 }
 ```
 
-  Then proceed to Step 2. `scope_exclusions` stays `null` until Phase 2
-  (Exclusions) confirms it.
+  Then proceed to Step 2.
 - **One found:** read its `state.json`, proceed to Step 2.
 - **More than one found:** ask the user which one to resume (list the folder names and
   each one's `created` timestamp from its `state.json`).
@@ -79,8 +79,9 @@ Repeat until every key in `phases` is `"done"`, or a phase fails:
    `"done"`.
 2. **If that phase key is `01-goals`:** run "Phase 1 — Modernization Goals" below
    instead of dispatching a subagent, then restart this loop from step 1.
-3. **If that phase key is `02-exclusions`:** run "Phase 2 — Exclusions" below instead of
-   dispatching a subagent, then restart this loop from step 1.
+3. **If that phase key is `02-exclusions` and its status is `"awaiting_user_review"`:**
+   run "Phase 2 — Exclusions Review" below instead of dispatching a subagent, then
+   restart this loop from step 1.
 4. **If that phase key is `03-navigation-map` and its status is `"awaiting_user_review"`:**
    run "Phase 3 — Navigation Map Review" below instead of dispatching a subagent, then
    restart this loop from step 1.
@@ -91,15 +92,15 @@ Repeat until every key in `phases` is `"done"`, or a phase fails:
      (the directory containing this SKILL.md file — Claude Code provides this as
      context when the skill is invoked), and pass the resulting absolute path
    - the scan folder's absolute path
-   - `scope_exclusions` from `state.json`
    - for `16-roadmap` specifically: also pass the absolute path to `01-goals.md`
 6. **If the subagent succeeds** (its expected output file(s) now exist in the scan
    folder):
-   - **If the phase key is `03-navigation-map`:** set its status to
+   - **If the phase key is `02-exclusions` or `03-navigation-map`:** set its status to
      `"awaiting_user_review"` (not `"done"`) and save `state.json`. This phase must not
      run in parallel with, or be followed immediately by, any later phase — tell the
-     user the map was built and ask them to review it (see "Phase 3 — Navigation Map
-     Review" below), then stop the turn; do not proceed further until they confirm.
+     user the file was built and ask them to review it (see "Phase 2 — Exclusions
+     Review" or "Phase 3 — Navigation Map Review" below), then stop the turn; do not
+     proceed further until they confirm.
    - **Otherwise:** set the phase's status to `"done"` with a `completed_at` timestamp,
      save `state.json`, and report a one-line progress update to the user (e.g. "Phase 8
      (Code Quality) done → 08-code-quality.md").
@@ -168,23 +169,29 @@ useful input for a roadmap; "be more modern" is not.
 <!-- Organization-specific goals go here -->
 ```
 
-## Phase 2 — Exclusions (runs here, not as a subagent)
+## Phase 2 — Exclusions Review (runs here, after the subagent)
 
 The scan's source root is always the current working directory — there is no
-separate codebase or docs path to determine. This phase only narrows down which
-parts of that directory to leave out.
+separate codebase or docs path to determine. Phase 2's `scan-phase` subagent builds
+`02-exclusions.md` by listing every file/directory name under the source root (no
+content reads) and judging, per candidate, whether it should be excluded from every
+later phase. This phase adds one more, in-conversation step before it counts as done:
+letting the user review and adjust the `Exclude` column — the same pattern Phase 3
+uses for its Directory Map. Because this review happens in-conversation, Phase 2 can
+never run in parallel with another phase, and Phase 3 must not start until it's
+resolved.
 
-1. Propose exclusions: `.git`, dependency directories (`node_modules`, `vendor`,
-   `bin`, `obj`, `target`, `venv`, `.venv`), build output directories (`dist`, `build`),
-   any generated-code patterns you can see (e.g. `*.generated.*`, `*_pb2.py`), and
-   every `Scan-*` folder (this scan's own output folders, including this one, are
-   never scanned as source material — always excluded regardless of user input).
-2. Present the candidate exclusions to the user and ask them to confirm or adjust. Do
-   not proceed past this step without an explicit confirmation.
-3. Once confirmed, write `02-exclusions.md` describing the confirmed exclusions and rationale.
-   Update `state.json`: set `scope_exclusions` to the confirmed values (always
-   including every `Scan-*` folder), and set `phases["02-exclusions"].status` to
-   `"done"` with a `completed_at` timestamp. Save `state.json`.
+1. **Status `"awaiting_user_review"`:** tell the user `02-exclusions.md` was built,
+   point them to its Exclusions table, and ask them to review/edit the `Exclude`
+   column (`yes`/`no` per row) and tell you when they're done — or confirm the
+   defaults as-is. Then stop; do not proceed further in this turn.
+2. Once the user confirms (with or without edits), set `phases["02-exclusions"].status`
+   to `"done"` with a `completed_at` timestamp and save `state.json`.
+
+Note: `.git` and every `Scan-*` folder (this scan's own output folders, including this
+one) remain excluded from every later phase regardless of what the user sets in this
+table — that invariant is enforced directly by the `scan-phase` agent definition, not
+by the table's contents.
 
 ## Phase 3 — Navigation Map Review (runs here, after the subagent)
 

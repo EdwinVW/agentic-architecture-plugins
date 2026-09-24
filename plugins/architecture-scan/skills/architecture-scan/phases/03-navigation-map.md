@@ -11,8 +11,9 @@ phase output exists yet, so explore the codebase root directly.
 - The current working directory (the scan's source root — it contains everything to
   be scanned, with no predetermined internal structure; this phase's job is to
   discover that structure)
-- `scope_exclusions` (from state.json — do not scan these paths)
-- `02-exclusions.md` in the scan folder, for any scope notes
+- `02-exclusions.md` in the scan folder — do not scan any path matching a row marked
+  `Exclude: yes` (this includes `.git` and every `Scan-*` folder, which are always
+  excluded regardless of that file's contents)
 
 ## Step 1 — Exhaustive listing (do this before anything else)
 
@@ -31,7 +32,9 @@ Before building the Directory Map:
    folder) going in — this listing is how that structure gets discovered, whatever
    shape it turns out to have (a single source tree, several independent top-level
    folders, source and documentation interleaved, etc.).
-2. Record every entry returned, excluding only entries matched by `scope_exclusions`.
+2. Record every entry returned, excluding only entries matched by a row in
+   `02-exclusions.md` marked `Exclude: yes` (including `.git` and every `Scan-*`
+   folder).
 3. Do this regardless of file type or extension — a directory containing only YAML,
    SQL, `.conf`, or shell/PowerShell scripts is just as significant as one containing
    `.cs` files, and must be recorded at this step. Do not filter by "looks like source

@@ -12,7 +12,7 @@ manifest/config/lockfiles and top-level structure rather than reading full sourc
 files.
 
 ## Inputs
-- `scope_exclusions` (from state.json — do not scan these paths)
+- `02-exclusions.md` (do not scan any path matching a row marked `Exclude: yes`)
 - `03-navigation-map.md` (primary index — skip any row marked `In Scope: no`)
 
 ## Output

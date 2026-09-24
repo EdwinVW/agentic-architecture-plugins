@@ -11,7 +11,7 @@ adapts its questions to it.
 ## Installing this plugin
 
 This directory is a self-contained Claude Code plugin — everything needed to run a
-scan (the `architecture-scan` skill, the `scan-phase` subagent, and the 14 phase
+scan (the `architecture-scan` skill, the `scan-phase` subagent, and the 15 phase
 instruction files), with no extra project setup required. Install it using the 
 following commands:
 
@@ -94,6 +94,7 @@ performed and how the scan is kept resumable — see [WORKFLOW.md](WORKFLOW.md).
 
 | Version | Changes |
 |---|---|
+| 1.7.0 | Phase 2 (Exclusions) is now a dispatched `scan-phase` subagent run, like every other analysis phase, instead of running inline in the orchestrator. It builds a filenames-only (no content reads) listing of the whole source root, judges which directories/patterns should be excluded using globs, and writes `02-exclusions.md` as a table (`Exclusion`, `Rationale`, `Exclude (yes\|no)`); the scan then pauses for the user to review/edit that table before Phase 3 starts. `scope_exclusions` no longer exists in `state.json` — every phase now honors `02-exclusions.md` directly, and `.git`/every `Scan-*` folder remain hard-coded as always excluded regardless of the table's contents. |
 | 1.6.0 | Phase 11 (CI/CD Maturity) now also checks for security gates in the pipeline: dependency/SCA vulnerability scanning, SAST, secret scanning, container/image scanning, IaC scanning, branch protection/required reviews, and artifact signing/provenance. The scan no longer assumes a separate codebase path and docs path; it always treats the current working directory as containing everything to scan, and Step 1 now stops with instructions if that directory is empty. No phase after Phase 3 assumes any predetermined structure within it — Phase 3 discovers whatever structure actually exists. |
 | 1.5.0 | Phase 5 (Subsystems) now only identifies subsystems; it no longer describes how they communicate. That moved into Phase 7, renamed from "Architecture Style" to "Architecture and Integrations", which now covers both architecture style and cross-subsystem communication/integrations (with the system diagram). |
 | 1.4.0 | It's now a hard requirement, enforced directly in the `scan-phase` agent definition, that every phase from Phase 5 onward uses the Phase 4 navigation map as the primary index for what to ingest from the codebase, and never reads anything under a directory the user marked `In Scope: no`. Previously this was only followed when a phase's own instruction file asked for it. |
