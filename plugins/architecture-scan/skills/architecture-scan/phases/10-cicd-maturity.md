@@ -1,4 +1,4 @@
-# Phase 11: CI/CD Maturity
+# Phase 10: CI/CD Maturity
 
 ## Goal
 Determine how the codebase is built, tested, and deployed. If no CI/CD configuration
@@ -13,15 +13,17 @@ findings are actually acted upon — only report whether the tooling/config is p
 and wired into the pipeline (or absent).
 
 ## Inputs
-- `03-navigation-map.md` (Build & Deploy Configuration Locations section)
-- `05-subsystems.md`
-- `04-tech-stack.md`
+- `02-navigation-map.md` (Build & Deploy Configuration Locations section; scope contract —
+  skip any Directory Map row marked `In Scope: no` and anything matching an Exclusions row
+  marked `Exclude: yes`)
+- `04-subsystems.md`
+- `03-tech-stack.md`
 
 ## Output
-Write `11-cicd-maturity.md` with these sections:
+Write `10-cicd-maturity.md` with these sections:
 
 ```
-# Phase 11: CI/CD Maturity
+# Phase 10: CI/CD Maturity
 
 ## Summary
 <2-4 sentences: overall CI/CD maturity, or an explicit statement that no CI/CD

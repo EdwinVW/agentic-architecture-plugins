@@ -1,19 +1,20 @@
-# Phase 13: Data Architecture
+# Phase 12: Data Architecture
 
 ## Goal
 Identify data stores in use, schema/migration approach, cross-subsystem data flow, and
 any visible handling of sensitive or personal data (PII).
 
 ## Inputs
-- `03-navigation-map.md`
-- `05-subsystems.md`
-- `06-domains.md`
+- `02-navigation-map.md` (scope contract — skip any Directory Map row marked `In Scope: no`
+  and anything matching an Exclusions row marked `Exclude: yes`)
+- `04-subsystems.md`
+- `05-domains.md`
 
 ## Output
-Write `13-data-architecture.md` with these sections:
+Write `12-data-architecture.md` with these sections:
 
 ```
-# Phase 13: Data Architecture
+# Phase 12: Data Architecture
 
 ## Summary
 <2-4 sentences: data store landscape and overall data-flow shape>

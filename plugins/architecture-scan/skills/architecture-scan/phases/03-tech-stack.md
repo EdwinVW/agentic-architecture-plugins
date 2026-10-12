@@ -1,25 +1,25 @@
-# Phase 4: Technology Stack
+# Phase 3: Technology Stack
 
 ## Goal
 Identify every language, runtime, framework, package manager, and major third-party
 dependency in use in the codebase, broken out per subsystem if the repo contains more
-than one deployable/runnable unit. The navigation map from Phase 3 already exists — use
-`03-navigation-map.md` as the primary index for where to look, and only inventory stack
-elements for directories its Directory Map marks `In Scope: yes`. Never do an unscoped
-recursive read of the codebase; every manifest/config/lockfile you open must trace back
-to something the navigation map pointed you at. Stay shallow: look at
-manifest/config/lockfiles and top-level structure rather than reading full source
-files.
+than one deployable/runnable unit. The navigation map from Phase 2 already exists — use
+`02-navigation-map.md` as the primary index for where to look, and only inventory stack
+elements for directories its Directory Map marks `In Scope: yes` and that no row in its
+Exclusions section marked `Exclude: yes` matches. Never do an unscoped recursive read of
+the codebase; every manifest/config/lockfile you open must trace back to something the
+navigation map pointed you at. Stay shallow: look at manifest/config/lockfiles and
+top-level structure rather than reading full source files.
 
 ## Inputs
-- `02-exclusions.md` (do not scan any path matching a row marked `Exclude: yes`)
-- `03-navigation-map.md` (primary index — skip any row marked `In Scope: no`)
+- `02-navigation-map.md` (primary index and scope contract — skip any Directory Map row
+  marked `In Scope: no` and anything matching an Exclusions row marked `Exclude: yes`)
 
 ## Output
-Write `04-tech-stack.md` with these sections:
+Write `03-tech-stack.md` with these sections:
 
 ```
-# Phase 4: Technology Stack
+# Phase 3: Technology Stack
 
 ## Summary
 <2-4 sentences: overall stack shape — single stack, polyglot, monorepo, etc.>

@@ -1,4 +1,4 @@
-# Phase 10: Security Posture
+# Phase 9: Security Posture
 
 ## Goal
 Identify security-relevant findings visible from static inspection: secure-coding violations, 
@@ -8,15 +8,16 @@ to the repo, authentication/authorization patterns, and input-handling patterns 
 boundaries (e.g. API entry points).
 
 ## Inputs
-- `03-navigation-map.md`
-- `04-tech-stack.md`
-- `05-subsystems.md`
+- `02-navigation-map.md` (scope contract — skip any Directory Map row marked `In Scope: no`
+  and anything matching an Exclusions row marked `Exclude: yes`)
+- `03-tech-stack.md`
+- `04-subsystems.md`
 
 ## Output
-Write `10-security-posture.md` with these sections:
+Write `09-security-posture.md` with these sections:
 
 ```
-# Phase 10: Security Posture
+# Phase 9: Security Posture
 
 ## Summary
 <2-4 sentences: overall security posture impression>

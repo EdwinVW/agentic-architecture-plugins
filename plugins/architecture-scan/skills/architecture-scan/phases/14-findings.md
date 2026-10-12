@@ -1,21 +1,21 @@
-# Phase 15: Findings — Risks, Issues, Gaps, and Positives
+# Phase 14: Findings — Risks, Issues, Gaps, and Positives
 
 ## Goal
-Synthesize everything found in Phases 2–14 into the risks/positives report. Do not
+Synthesize everything found in Phases 2–13 into the risks/positives report. Do not
 open the codebase or documentation directly — every claim in your output must trace
 back to something a prior phase file already stated and cited. If you find you need
 information no prior phase captured, note it as a limitation in your output rather
 than going to read the code yourself.
 
 ## Inputs
-All prior phase output files in the scan folder: `02-exclusions.md`, `03-navigation-map.md`,
-`04-tech-stack.md`, `05-subsystems.md`, `06-domains.md`, `07-architecture-and-integrations.md`,
-`08-code-quality.md`, `09-test-coverage.md`, `10-security-posture.md`,
-`11-cicd-maturity.md`, `12-operational-readiness.md`, `13-data-architecture.md`,
-`14-docs-vs-reality.md`.
+All prior phase output files in the scan folder: `02-navigation-map.md`, `03-tech-stack.md`,
+`04-subsystems.md`, `05-domains.md`, `06-architecture-and-integrations.md`,
+`07-code-quality.md`, `08-test-coverage.md`, `09-security-posture.md`,
+`10-cicd-maturity.md`, `11-operational-readiness.md`, `12-data-architecture.md`,
+`13-docs-vs-reality.md`.
 
 ## Output
-Write `15-findings.md`:
+Write `14-findings.md`:
 
 ```
 # Risks, Issues, Gaps, and Positives
@@ -61,5 +61,5 @@ no prior phase captured.
 
 Finding numbers assigned in this phase (`F1`, `F2`, ...) are the stable identifiers for
 this report. Any later phase that references a specific finding or gap from
-`15-findings.md` must cite it by this finding number, not just by the phase file it
+`14-findings.md` must cite it by this finding number, not just by the phase file it
 originated from.

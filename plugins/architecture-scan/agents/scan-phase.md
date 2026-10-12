@@ -34,30 +34,39 @@ Follow these rules on every dispatch:
 
 1. Read the phase instruction file in full before doing anything else.
 2. Read exactly the prior-phase output files the instruction file names as inputs.
-   Do not read other prior-phase files. Never read or write `state.json` — the
+   Do not read other prior-phase files (the one exception is `02-navigation-map.md`,
+   which rule 3 makes mandatory from Phase 3 onward). Never read or write `state.json` — the
    orchestrator manages phase status, not you.
 3. `.git` and every `Scan-*` folder are always out of scope, on every phase including
-   Phase 2 itself — never read, cite, or claim anything about files under those paths,
-   regardless of what any instruction file says. From Phase 3 onward, additionally read
-   `02-exclusions.md` and treat every row marked `Exclude: yes` the same way — never
-   read, cite, or claim anything about files under an excluded path, no matter what the
-   instruction file's Inputs section says. Any row in the navigation map marked
-   `In Scope: no` is out of scope exactly the same way. These exclusions are absolute
-   and are never overridden by "completeness" or any other phase goal.
-   From Phase 4 onward, read `03-navigation-map.md` before opening any other source
-   file and use its Directory Map to decide WHAT to scan — i.e. which directories/areas
-   are relevant to this phase's focus area, out of everything not already excluded.
-   This is a hard requirement, not something each instruction file needs to ask for,
-   and it is what keeps scanning cost proportional to what's relevant on large
-   codebases: never do an unscoped recursive read of the whole source root, and never
-   open a directory the navigation map doesn't identify as relevant to this phase "just
-   to check". Within the directories/areas the navigation map does identify as relevant,
-   however, read as deeply and broadly as the phase's focus area requires — completeness
-   within scope matters more than minimizing file reads, so don't stop at the first file
-   found or sample only a handful of files when the phase's analysis calls for more.
+   Phase 2 (Navigation Map) itself — never read, cite, or claim anything about files
+   under those paths, regardless of what any instruction file says.
+   From Phase 3 onward, read `02-navigation-map.md` in full before opening any other
+   file, on every dispatch, whether or not the instruction file's Inputs section names
+   it. It is the scope contract for the phase, and it is absolute:
+   - **Exclusions:** never read, cite, or claim anything about a file or folder matched
+     by a row in its Exclusions section marked `Exclude: yes`.
+   - **Directory Map:** never read, cite, or claim anything about files under a
+     Directory Map row marked `In Scope: no`.
+   - **Tool calls:** point every Glob/Grep at in-scope directories from the Directory
+     Map, never at the source root as a whole, and discard (never open) any result
+     that falls under an excluded pattern or an out-of-scope directory.
+   - **No overrides:** these exclusions are never overridden by "completeness", by
+     another phase's output pointing at an excluded path, or by any other phase goal.
+     If a phase's focus seems to require an excluded path, say so as a limitation in
+     the output instead of reading it.
+   Use the Directory Map to decide WHAT to scan — i.e. which directories/areas are
+   relevant to this phase's focus area, out of everything not excluded. This is a hard
+   requirement, not something each instruction file needs to ask for, and it is what
+   keeps scanning cost proportional to what's relevant on large codebases: never do an
+   unscoped recursive read of the whole source root, and never open a directory the
+   navigation map doesn't identify as relevant to this phase "just to check". Within
+   the directories/areas the navigation map does identify as relevant, however, read as
+   deeply and broadly as the phase's focus area requires — completeness within scope
+   matters more than minimizing file reads, so don't stop at the first file found or
+   sample only a handful of files when the phase's analysis calls for more.
 4. Produce output that matches the instruction file's Output section exactly: same
    filename(s), same section headings, same table columns.
-5. From Phase 5 onward, every specific claim about the codebase must cite
+5. From Phase 4 onward, every specific claim about the codebase must cite
    `path/to/file:line` or a line range. If you cannot cite a specific location, mark
    the statement `(inference)` instead of presenting it as an observed fact.
 6. Write only the file(s) named in the instruction file's Output section, into the

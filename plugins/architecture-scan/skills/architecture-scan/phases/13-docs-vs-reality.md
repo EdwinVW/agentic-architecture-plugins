@@ -1,25 +1,27 @@
-# Phase 14: Documentation vs. Reality
+# Phase 13: Documentation vs. Reality
 
 ## Goal
-Compare the documentation provided as scan input against what Phases 3–13 actually
+Compare the documentation provided as scan input against what Phases 2–12 actually
 found in the code. Flag documentation that is stale, missing, or contradicts observed
 reality — and separately flag places where the code implements something with no
 corresponding documentation at all.
 
 ## Inputs
 - Documentation the navigation map points to (there is no predetermined docs
-  location — use whatever directories/files `03-navigation-map.md` identified as
-  documentation, wherever they live within the scanned folder)
-- `03-navigation-map.md`, `04-tech-stack.md`, `05-subsystems.md`, `06-domains.md`,
-  `07-architecture-and-integrations.md`, `08-code-quality.md`, `09-test-coverage.md`,
-  `10-security-posture.md`, `11-cicd-maturity.md`, `12-operational-readiness.md`,
-  `13-data-architecture.md`
+  location — use whatever directories/files `02-navigation-map.md` identified as
+  documentation, wherever they live within the scanned folder — skipping any Directory
+  Map row marked `In Scope: no` and anything matching an Exclusions row marked
+  `Exclude: yes`)
+- `02-navigation-map.md`, `03-tech-stack.md`, `04-subsystems.md`, `05-domains.md`,
+  `06-architecture-and-integrations.md`, `07-code-quality.md`, `08-test-coverage.md`,
+  `09-security-posture.md`, `10-cicd-maturity.md`, `11-operational-readiness.md`,
+  `12-data-architecture.md`
 
 ## Output
-Write `14-docs-vs-reality.md` with these sections:
+Write `13-docs-vs-reality.md` with these sections:
 
 ```
-# Phase 14: Documentation vs. Reality
+# Phase 13: Documentation vs. Reality
 
 ## Summary
 <2-4 sentences: overall documentation freshness and reliability>
@@ -34,7 +36,7 @@ what's trustworthy in the docs.
 
 ## Undocumented
 Significant subsystems, domains, or architectural decisions found in code (per Phases
-3–13) with no corresponding documentation found. Prioritize by how much a new engineer
+2–12) with no corresponding documentation found. Prioritize by how much a new engineer
 would need this to safely make changes.
 
 ## Documentation Coverage Gaps

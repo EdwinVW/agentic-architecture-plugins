@@ -5,14 +5,14 @@ description: Run (or resume) a generic architecture/codebase assessment scan. Us
 
 # Architecture Scan Orchestrator
 
-You drive a 16-phase (1–16) architecture/codebase scan. Phase 1 (Modernization Goals)
-runs in this conversation directly. Phases 2–16 each run as one dispatch of the
+You drive a 15-phase (1–15) architecture/codebase scan. Phase 1 (Modernization Goals)
+runs in this conversation directly. Phases 2–15 each run as one dispatch of the
 `scan-phase` subagent, parameterized by an instruction file under this skill's own
-`phases/` directory. Every one of those phases (2–16) then goes through the same
+`phases/` directory. Every one of those phases (2–15) then goes through the same
 in-conversation, iterative review loop before it counts as done: the user reviews the
 phase's output, and any issues they raise are fed back into a re-dispatch of the
 subagent to update the output — repeating as many rounds as the user needs — until
-they confirm the phase is done. See "Phase Review Loop (applies to Phases 2–16)" below.
+they confirm the phase is done. See "Phase Review Loop (applies to Phases 2–15)" below.
 
 ## Step 1 — Verify there is something to scan, then find or create the scan folder
 
@@ -42,21 +42,20 @@ configure; the current folder *is* the scan's entire source of truth.
   "created": "<ISO 8601 timestamp>",
   "phases": {
     "01-goals": { "status": "pending" },
-    "02-exclusions": { "status": "pending" },
-    "03-navigation-map": { "status": "pending" },
-    "04-tech-stack": { "status": "pending" },
-    "05-subsystems": { "status": "pending" },
-    "06-domains": { "status": "pending" },
-    "07-architecture-and-integrations": { "status": "pending" },
-    "08-code-quality": { "status": "pending" },
-    "09-test-coverage": { "status": "pending" },
-    "10-security-posture": { "status": "pending" },
-    "11-cicd-maturity": { "status": "pending" },
-    "12-operational-readiness": { "status": "pending" },
-    "13-data-architecture": { "status": "pending" },
-    "14-docs-vs-reality": { "status": "pending" },
-    "15-findings": { "status": "pending" },
-    "16-roadmap": { "status": "pending" }
+    "02-navigation-map": { "status": "pending" },
+    "03-tech-stack": { "status": "pending" },
+    "04-subsystems": { "status": "pending" },
+    "05-domains": { "status": "pending" },
+    "06-architecture-and-integrations": { "status": "pending" },
+    "07-code-quality": { "status": "pending" },
+    "08-test-coverage": { "status": "pending" },
+    "09-security-posture": { "status": "pending" },
+    "10-cicd-maturity": { "status": "pending" },
+    "11-operational-readiness": { "status": "pending" },
+    "12-data-architecture": { "status": "pending" },
+    "13-docs-vs-reality": { "status": "pending" },
+    "14-findings": { "status": "pending" },
+    "15-roadmap": { "status": "pending" }
   }
 }
 ```
@@ -65,9 +64,13 @@ configure; the current folder *is* the scan's entire source of truth.
 - **One found:** read its `state.json`, proceed to Step 2.
 - **More than one found:** ask the user which one to resume (list the folder names and
   each one's `created` timestamp from its `state.json`).
+- **A found folder's `phases` keys don't match the list above** (e.g. it still has a
+  `02-exclusions` key): it was created by an older version of this plugin with a
+  different phase numbering, and can't be resumed safely. Tell the user so, and offer
+  to start a fresh scan instead (using the same folder-naming rule as below).
 - **A found folder has every phase `"done"`:** ask the user whether they want to (a) just
-  view the existing results (point them to its `15-findings.md` and
-  `16-upgrade-roadmap.md`), or (b) start a fresh scan — if they choose fresh, determine
+  view the existing results (point them to its `14-findings.md` and
+  `15-upgrade-roadmap.md`), or (b) start a fresh scan — if they choose fresh, determine
   the folder name to use as follows: start from `Scan-<YYYY-MM-DD>` (today's date); if a
   folder with that name already exists, append `-2`, `-3`, etc. until you find a name
   that doesn't collide; use that name instead of the default when creating the new
@@ -82,7 +85,7 @@ Repeat until every key in `phases` is `"done"`, or a phase fails:
 2. **If that phase key is `01-goals`:** run "Phase 1 — Modernization Goals" below
    instead of dispatching a subagent, then restart this loop from step 1.
 3. **If that phase key's status is `"awaiting_user_review"` or `"revising"`:** run
-   "Phase Review Loop (applies to Phases 2–16)" below instead of dispatching a fresh
+   "Phase Review Loop (applies to Phases 2–15)" below instead of dispatching a fresh
    initial run, then restart this loop from step 1.
 4. **Otherwise** (status `"pending"`), dispatch the `scan-phase` subagent (via the
    Agent tool) with a prompt giving it:
@@ -91,7 +94,7 @@ Repeat until every key in `phases` is `"done"`, or a phase fails:
      (the directory containing this SKILL.md file — Claude Code provides this as
      context when the skill is invoked), and pass the resulting absolute path
    - the scan folder's absolute path
-   - for `16-roadmap` specifically: also pass the absolute path to `01-goals.md`
+   - for `15-roadmap` specifically: also pass the absolute path to `01-goals.md`
    Then:
    - **If the subagent succeeds** (its expected output file(s) now exist in the scan
      folder): set the phase's status to `"awaiting_user_review"`, initialize its
@@ -102,14 +105,14 @@ Repeat until every key in `phases` is `"done"`, or a phase fails:
      field containing the reason, save `state.json`, report the failure to the user, and
      stop the loop. Do not dispatch later phases with missing prerequisite data.
 5. When every phase is `"done"`, tell the user the scan is complete and point them to
-   `15-findings.md` and `16-upgrade-roadmap.md` in the scan folder.
+   `14-findings.md` and `15-upgrade-roadmap.md` in the scan folder.
 
 ## Phase 1 — Modernization Goals (runs here, not as a subagent)
 
-Phase 16's roadmap must weigh its recommendations against the organization's actual
+Phase 15's roadmap must weigh its recommendations against the organization's actual
 modernization goals, not just technical findings. Gathering those goals needs user
 interaction, so it happens here, before any codebase scanning starts — the
-`16-roadmap` subagent itself is non-interactive and only reads/writes files.
+`15-roadmap` subagent itself is non-interactive and only reads/writes files.
 
 This phase's status moves through `pending` → `awaiting_user_fill` →
 `awaiting_clarity_review` → `done`, rather than the simple pending/done other phases
@@ -162,9 +165,9 @@ useful input for a roadmap; "be more modern" is not.
 <!-- Organization-specific goals go here -->
 ```
 
-## Phase Review Loop (applies to Phases 2–16)
+## Phase Review Loop (applies to Phases 2–15)
 
-Every phase from `02-exclusions` through `16-roadmap` goes through the same
+Every phase from `02-navigation-map` through `15-roadmap` goes through the same
 in-conversation review loop before it counts as `"done"`. Because this review happens
 in-conversation, a phase in `"awaiting_user_review"` or `"revising"` can never run in
 parallel with another phase, and no later phase may start until it resolves to
@@ -188,13 +191,19 @@ latest output addressed it.
    (re)built (point to the filename(s)), and ask them to review the content and either:
    - confirm it's good to proceed — with or without their own direct edits made straight
      to the file in the meantime (this is always allowed, and is the normal way to
-     resolve Phase 2's `Exclude` column or Phase 3's `In Scope` column, though prose
-     feedback works for those two just as well); or
+     resolve Phase 2's `In Scope` (Directory Map) and `Exclude` (Exclusions) columns,
+     though prose feedback works for those just as well); or
    - describe what's wrong or missing, in their own words.
    Then stop the turn; do not proceed further until they respond.
-2. **If the user confirms:** set the phase's status to `"done"` with a `completed_at`
+2. **If the user confirms:** for `02-navigation-map` only, first re-read
+   `02-navigation-map.md` and check that every Exclusions row marked `no` that names a
+   folder is covered by a Directory Map row (the user may have flipped a row from `yes`
+   to `no` by direct edit, and that folder was never mapped). If any such folder isn't
+   covered, don't mark the phase done — tell the user, and handle it as raised issues
+   (step 3) with feedback asking to map the re-included folder(s). Otherwise (and for
+   every other phase), set the phase's status to `"done"` with a `completed_at`
    timestamp, save `state.json`, and continue the Step 2 loop (report a one-line
-   progress update, e.g. "Phase 8 (Code Quality) done → 08-code-quality.md").
+   progress update, e.g. "Phase 7 (Code Quality) done → 07-code-quality.md").
 3. **If the user raises issues:** append `{ "text": "<their feedback, verbatim or
    faithfully summarized>", "requested_at": "<now, ISO 8601>" }` to the phase's
    `feedback` array, set its status to `"revising"`, and save `state.json`. Then
@@ -211,10 +220,10 @@ latest output addressed it.
    `"failed"` with an `error` field, save `state.json`, report the failure, and stop
    the loop.
 
-Note: for `02-exclusions`, `.git` and every `Scan-*` folder (this scan's own output
+Note: for `02-navigation-map`, `.git` and every `Scan-*` folder (this scan's own output
 folders, including this one) remain excluded from every later phase regardless of what
-the table says or what feedback the user gives — that invariant is enforced directly by
-the `scan-phase` agent definition, not by the table's contents.
+the Exclusions table says or what feedback the user gives — that invariant is enforced
+directly by the `scan-phase` agent definition, not by the table's contents.
 
 ## Resuming after a context reset
 
@@ -224,9 +233,9 @@ truth for progress, no conversation history is required to continue correctly.
 ## Rules
 
 - Maintain an up-to-date `state.json` to track progress and decisions.
-- Respect exclusions and scope limitations defined by the user at all times.
+- Respect the scope defined in `02-navigation-map.md` (its Exclusions and the Directory Map's `In Scope` column, as confirmed by the user) at all times — from Phase 3 onward, every phase honors it strictly (enforced by the `scan-phase` agent definition).
 - Always order lists of findings based on their severity (from most severe to least severe).
-- Use the information from former phases as much as possible (to save tokens). But if more detailed information is required in a certain phase, re-scan something or ask the user to clarify. Document why in the results.
+- Use the information from former phases as much as possible (to save tokens). But if more detailed information is required in a certain phase, re-scan something (never outside the scope defined in `02-navigation-map.md`) or ask the user to clarify. Document why in the results.
 - Never hard-wrap prose to a fixed line width. Write each paragraph/sentence as a
   single unbroken line and rely on the viewer's word-wrap; only break lines for actual
   markdown structure (headings, list items, table rows). This applies to every markdown

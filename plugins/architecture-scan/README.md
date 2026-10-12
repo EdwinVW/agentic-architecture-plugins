@@ -11,7 +11,7 @@ adapts its questions to it.
 ## Installing this plugin
 
 This directory is a self-contained Claude Code plugin — everything needed to run a
-scan (the `architecture-scan` skill, the `scan-phase` subagent, and the 15 phase
+scan (the `architecture-scan` skill, the `scan-phase` subagent, and the 14 phase
 instruction files), with no extra project setup required. Install it using the 
 following commands:
 
@@ -85,13 +85,15 @@ performed and how the scan is kept resumable — see [WORKFLOW.md](WORKFLOW.md).
   explicit recommendation on the best way forward.
 - **Resumable.** A scan can be paused and picked up again later without losing
   progress or repeating work, which keeps large engagements practical.
-- **Reviewable.** After every phase from Exclusions through the Upgrade Roadmap, you
+- **Reviewable.** After every phase from the Navigation Map through the Upgrade Roadmap, you
   review the output and can raise issues in your own words — the phase is re-run to
   address them, as many rounds as you need, before the scan moves on.
-- **Token-efficient.** From Phase 4 onward, every phase is required to use the
-  navigation map (and its user-confirmed exclusions) to decide *what* to scan —
-  which directories/areas are relevant to its focus — instead of re-scanning the whole
-  codebase. Within that scope, phases read as deeply as their analysis needs, favoring
+- **Token-efficient.** While building the navigation map (Phase 2), the scan detects
+  everything that isn't source material — binaries, libraries, archives, VCS internals,
+  build output — and lists it as exclusions right below the map. From Phase 3 onward,
+  every phase is required to use the navigation map (and its user-confirmed exclusions)
+  to decide *what* to scan — which directories/areas are relevant to its focus —
+  instead of re-scanning the whole codebase. Within that scope, phases read as deeply as their analysis needs, favoring
   completeness over minimizing file reads; excluded paths are never scanned. This keeps
   cost proportional to what's actually relevant, even on very large repos.
 
@@ -113,6 +115,7 @@ Before running a scan, ensure the following prerequisites are satisfied:
 
 | Version | Changes |
 |---|---|
+| 1.8.0 | The separate Exclusions phase is gone: exclusions are now detected as part of the Navigation Map phase, while it walks the sources (binaries, third-party libraries, archives, VCS internals, build output, minified/generated code, media, etc.), and written as an `Exclusions` table directly below the Directory Map in `02-navigation-map.md`. The user reviews both the `In Scope` and `Exclude` columns in that one review round. Phases are renumbered accordingly (15 phases instead of 16): 1 Goals, 2 Navigation Map, 3 Tech Stack, 4 Subsystems, 5 Domains, 6 Architecture and Integrations, 7 Code Quality, 8 Test Coverage, 9 Security Posture, 10 CI/CD Maturity, 11 Operational Readiness, 12 Data Architecture, 13 Docs vs. Reality, 14 Findings, 15 Upgrade Roadmap — output files and `state.json` keys follow the new numbers. From Phase 3 onward, the `scan-phase` agent must read `02-navigation-map.md` before opening any other file and honor it strictly: nothing matching an `Exclude: yes` row or under an `In Scope: no` row is ever read, Glob/Grep calls are pointed at in-scope directories only, and a phase that needs an excluded path reports it as a limitation instead of reading it. Scan folders created by an earlier version can't be resumed with this version; the orchestrator detects this and offers a fresh scan. |
 | 1.7.0 | Every phase from Exclusions (2) through Upgrade Roadmap (16) now goes through the same iterative Phase Review Loop: after the subagent writes its output, the scan pauses for you to confirm it or raise issues in your own words; issues are fed back into a re-dispatch of the subagent, which rewrites the output to address them, repeating for as many rounds as needed until you confirm. This replaces the one-shot, non-iterative review Phase 2 and 3 previously had (direct table editing is still supported there too, alongside prose feedback). Each phase's `state.json` entry gains a `feedback` array (full history of issues raised) and moves through `pending → awaiting_user_review → (revising ↔ awaiting_user_review) → done`. |
 | 1.7.0 | Phase 2 (Exclusions) is now a dispatched `scan-phase` subagent run, like every other analysis phase, instead of running inline in the orchestrator. It builds a filenames-only (no content reads) listing of the whole source root, judges which directories/patterns should be excluded using globs, and writes `02-exclusions.md` as a table (`Exclusion`, `Rationale`, `Exclude (yes\|no)`); the scan then pauses for the user to review/edit that table before Phase 3 starts. `scope_exclusions` no longer exists in `state.json` — every phase now honors `02-exclusions.md` directly, and `.git`/every `Scan-*` folder remain hard-coded as always excluded regardless of the table's contents. |
 | 1.6.0 | Phase 11 (CI/CD Maturity) now also checks for security gates in the pipeline: dependency/SCA vulnerability scanning, SAST, secret scanning, container/image scanning, IaC scanning, branch protection/required reviews, and artifact signing/provenance. The scan no longer assumes a separate codebase path and docs path; it always treats the current working directory as containing everything to scan, and Step 1 now stops with instructions if that directory is empty. No phase after Phase 3 assumes any predetermined structure within it — Phase 3 discovers whatever structure actually exists. |
