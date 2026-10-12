@@ -9,6 +9,11 @@
       "name": "architecture-scan",
       "source": "./plugins/architecture-scan",
       "description": "Generic, resumable architecture/codebase assessment scan. Produces evidence-based findings and an upgrade roadmap for any codebase, in any technology."
-    }
+    },
+    {
+      "name": "architecture-diagrams",
+      "source": "./plugins/architecture-diagrams",
+      "description": "Generic, resumable architecture diagram tools. Produces architecture diagrams for use in architecture documentation."
+    }    
   ]
 }
