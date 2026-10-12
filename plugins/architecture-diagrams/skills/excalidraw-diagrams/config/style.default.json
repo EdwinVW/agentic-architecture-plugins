@@ -1,0 +1,63 @@
+{
+  "$comment": "Default style, derived from example.excalidraw (hand-drawn 'artist' look, Excalifont 20px, #1e1e1e ink, pastel Excalidraw fills). Copy this file to the root of your project as 'excalidraw-style.json' to override; any key you omit falls back to this default.",
+  "canvas": {
+    "backgroundColor": "#ffffff",
+    "transparent": false,
+    "darkMode": false,
+    "padding": 24,
+    "scale": 2
+  },
+  "shape": {
+    "strokeColor": "#1e1e1e",
+    "strokeWidth": 2,
+    "strokeStyle": "solid",
+    "fillStyle": "solid",
+    "roughness": 1,
+    "opacity": 100,
+    "rounded": true
+  },
+  "text": {
+    "color": "#1e1e1e",
+    "fontFamily": "Excalifont",
+    "fontSize": 20,
+    "titleFontSize": 28
+  },
+  "edge": {
+    "strokeColor": "#1e1e1e",
+    "strokeWidth": 2,
+    "roughness": 1,
+    "routing": "straight",
+    "arrowhead": "arrow"
+  },
+  "group": {
+    "strokeColor": "#ced4da",
+    "strokeStyle": "dashed",
+    "strokeWidth": 2,
+    "fill": "transparent",
+    "padding": 28
+  },
+  "layout": {
+    "direction": "LR",
+    "nodeMinWidth": 140,
+    "nodeHeight": 70,
+    "nodePaddingX": 28,
+    "gapX": 90,
+    "gapY": 50
+  },
+  "palette": {
+    "$comment": "Named colors you can use in a spec ('style': 'blue'). Values: { fill, stroke? }. Hex values are also accepted directly.",
+    "default": { "fill": "#ffffff" },
+    "blue": { "fill": "#a5d8ff" },
+    "yellow": { "fill": "#ffec99" },
+    "cyan": { "fill": "#99e9f2" },
+    "teal": { "fill": "#3bc9db" },
+    "green": { "fill": "#b2f2bb" },
+    "orange": { "fill": "#ffd8a8" },
+    "violet": { "fill": "#d0bfff" },
+    "pink": { "fill": "#eebefa" },
+    "brown": { "fill": "#d2bab0" },
+    "sand": { "fill": "#eaddd7" },
+    "gray": { "fill": "#e9ecef" },
+    "dark": { "fill": "#1e1e1e", "stroke": "#1e1e1e", "textColor": "#ffffff" }
+  }
+}

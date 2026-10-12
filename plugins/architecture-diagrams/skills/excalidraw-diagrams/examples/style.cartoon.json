@@ -1,0 +1,7 @@
+{
+  "$comment": "Example override: cartoonist sloppiness, dark mode, curved edges, different font. Note: Excalidraw's dark mode inverts ALL colors, so keep canvas.backgroundColor light. Use: pnpm diagram <spec> --style examples/style.cartoon.json",
+  "canvas": { "darkMode": true },
+  "shape": { "roughness": 2, "strokeWidth": 3 },
+  "edge": { "roughness": 2, "routing": "curved" },
+  "text": { "fontFamily": "Comic Shanns" }
+}

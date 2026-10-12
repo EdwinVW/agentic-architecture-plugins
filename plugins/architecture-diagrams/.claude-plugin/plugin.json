@@ -1,0 +1,17 @@
+{
+  "name": "architecture-diagrams",
+  "description": "Generic, resumable architecture diagram tools. Produces architecture diagrams for use in architecture documentation.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Edwin van Wijk",
+    "email": "edwinvw@gmail.com"
+  },
+  "skills": [
+    "architecture-diagrams"
+  ],
+  "keywords": [
+    "architecture",
+    "diagrams",
+    "excalidraw"
+  ]
+}

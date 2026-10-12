@@ -1,0 +1,29 @@
+{
+  "name": "excalidraw-diagrams",
+  "version": "1.0.0",
+  "description": "Render diagram specs / .excalidraw files to PNG with Excalidraw + Playwright",
+  "scripts": {
+    "build:renderer": "tsx src/build-renderer.ts",
+    "bootstrap": "pnpm install && pnpm build:renderer && playwright install chromium",
+    "diagram": "tsx src/cli.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts"
+  },
+  "packageManager": "pnpm@12.11.2",
+  "type": "module",
+  "dependencies": {
+    "@excalidraw/excalidraw": "^0.18.1",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.64.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "private": true
+}

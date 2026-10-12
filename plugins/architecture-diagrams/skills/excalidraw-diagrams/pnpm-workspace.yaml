@@ -1,0 +1,9 @@
+# Patched versions of transitive dependencies of @excalidraw/excalidraw (see `pnpm audit`).
+overrides:
+  "nanoid@<4": "^3.3.18"
+  "nanoid@>=4": "^5.1.16"
+  "lodash-es": "^4.18.1"
+  "katex": "^0.18.2"
+# esbuild needs its postinstall to fetch the native binary.
+allowBuilds:
+  esbuild: true

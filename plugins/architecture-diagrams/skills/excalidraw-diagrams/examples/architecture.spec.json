@@ -1,0 +1,19 @@
+{
+  "title": "Talk generator pipeline",
+  "direction": "LR",
+  "groups": [{ "id": "ai", "label": "AI assistant" }],
+  "nodes": [
+    { "id": "talks", "label": "Previous talks", "style": "sand" },
+    { "id": "topics", "label": "topics.md", "style": "sand" },
+    { "id": "gen", "label": "Generate\nideas", "style": "blue", "group": "ai" },
+    { "id": "review", "label": "Approved?", "shape": "diamond", "style": "yellow" },
+    { "id": "files", "label": "Talk markdown\nfiles", "style": "green", "shape": "ellipse" }
+  ],
+  "edges": [
+    { "from": "talks", "to": "gen" },
+    { "from": "topics", "to": "gen" },
+    { "from": "gen", "to": "review" },
+    { "from": "review", "to": "files", "label": "yes" },
+    { "from": "review", "to": "gen", "label": "no", "line": "dashed" }
+  ]
+}
