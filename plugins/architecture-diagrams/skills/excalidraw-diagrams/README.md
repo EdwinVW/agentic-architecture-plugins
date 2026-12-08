@@ -27,33 +27,27 @@ Layout and styling run in Node/TypeScript (unit tested). Excalidraw itself runs 
 
 ## Install
 
+This skill is part of the `architecture-diagrams` Claude Code plugin. See the [plugin README](../../README.md) for installation.
+
 Requirements: Node.js 20+ and [pnpm](https://pnpm.io).
 
+Once the plugin is installed, the skill lives in Claude Code's plugin cache (referred to as `<skill-folder>` below). The first time you ask for a diagram, the skill checks whether its renderer has been set up and, if not, tells you to run the one-time setup in that folder:
+
 ```bash
-cd .claude/skills/excalidraw-diagrams
+cd <skill-folder>
 pnpm bootstrap      # = pnpm install + build the renderer bundle + download Chromium (~100 MB)
-pnpm test       # optional: unit tests
+pnpm test           # optional: unit tests
 ```
 
-### Use with Claude Code
-
-The skill lives in `.claude/skills/excalidraw-diagrams/`, which Claude Code discovers automatically in this repo. Ask for a diagram ("draw the architecture of … as an Excalidraw diagram and add it to the talk") or invoke `/excalidraw-diagrams`.
-
-### Use with GitHub Copilot
-
-Copilot reads the same `SKILL.md` format from `.github/skills/`. This repo contains a symlink `.github/skills/excalidraw-diagrams -> ../../.claude/skills/excalidraw-diagrams`, so there is one copy to maintain. (On Windows, enable symlinks in git or copy the folder instead.)
-
-### Share with others / use in another repo
-
-Copy the folder `excalidraw-diagrams/` (without `node_modules/` and `dist/`) to `.claude/skills/` (and/or `.github/skills/`) of the other repo, or to `~/.claude/skills/` for personal use in all projects. Then run `pnpm bootstrap` in it.
+Then ask for a diagram ("draw the architecture of … as an Excalidraw diagram and add it to the README") or invoke `/excalidraw-diagrams`.
 
 ## Use from the command line
 
 Run from anywhere; relative paths are resolved against your current directory.
 
 ```bash
-# from the repo root
-pnpm --dir .claude/skills/excalidraw-diagrams diagram talks/my-talk/diagrams/flow.spec.json
+# from the root of your project
+pnpm --dir <skill-folder> diagram docs/diagrams/flow.spec.json
 
 # options
 #   --style <file>   extra style config (merged over the defaults)

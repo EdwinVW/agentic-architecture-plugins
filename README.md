@@ -20,6 +20,7 @@ directly by name:
 | Plugin | Description |
 |---|---|
 | [architecture-scan](plugins/architecture-scan/README.md) | Generic, resumable architecture/codebase assessment scan. Produces evidence-based findings and an upgrade roadmap for any codebase, in any technology. |
+| [architecture-diagrams](plugins/architecture-diagrams/README.md) | Architecture diagram tools. Produces hand-drawn style Excalidraw diagrams (editable source + PNG) for use in architecture documentation. |
 
 ## Work in progress
 
