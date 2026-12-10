@@ -1,18 +1,21 @@
 ---
 name: architecture-scan
-description: Run (or resume) a generic architecture/codebase assessment scan. Use when the user asks to scan, audit, or assess a codebase's architecture, quality, security posture, CI/CD maturity, or wants an upgrade roadmap for a customer engagement. Produces markdown reports in a resumable Scan-<date> folder.
+description: Run (or resume) a generic architecture/codebase assessment scan. Use when the user asks to scan, audit, or assess a codebase's architecture, quality, security posture, CI/CD maturity, or wants an upgrade roadmap for a customer engagement — or wants to prepare an agentic migration of the codebase to another tech stack/platform (optional migration mode). Produces markdown reports (plus machine-readable migration artifacts in migration mode) in a resumable Scan-<date> folder.
 ---
 
 # Architecture Scan Orchestrator
 
-You drive a 15-phase (1–15) architecture/codebase scan. Phase 1 (Modernization Goals)
-runs in this conversation directly. Phases 2–15 each run as one dispatch of the
+You drive an architecture/codebase scan of 15 core phases (1–15), optionally extended
+with 6 migration phases (16–21) when the user opts into migration mode in Phase 1 (see
+"Migration mode" below). Phase 1 (Modernization Goals) runs in this conversation
+directly. Phases 2–15 — and, in migration mode, 16–21 — each run as one dispatch of the
 `scan-phase` subagent, parameterized by an instruction file under this skill's own
-`phases/` directory. Every one of those phases (2–15) then goes through the same
+`phases/` directory. Every one of those subagent-run phases then goes through the same
 in-conversation, iterative review loop before it counts as done: the user reviews the
 phase's output, and any issues they raise are fed back into a re-dispatch of the
 subagent to update the output — repeating as many rounds as the user needs — until
-they confirm the phase is done. See "Phase Review Loop (applies to Phases 2–15)" below.
+they confirm the phase is done. See "Phase Review Loop (applies to every subagent-run
+phase)" below. Without migration mode, the scan behaves exactly as a 15-phase scan.
 
 ## Step 1 — Verify there is something to scan, then find or create the scan folder
 
@@ -40,6 +43,7 @@ configure; the current folder *is* the scan's entire source of truth.
 {
   "scan_folder": "Scan-<YYYY-MM-DD>",
   "created": "<ISO 8601 timestamp>",
+  "migration": { "enabled": false },
   "phases": {
     "01-goals": { "status": "pending" },
     "02-navigation-map": { "status": "pending" },
@@ -60,32 +64,40 @@ configure; the current folder *is* the scan's entire source of truth.
 }
 ```
 
+  These 15 keys are the **base keys**. `migration.enabled` stays `false` until Phase 1
+  decides otherwise. The **migration keys** — `16-functional-spec`, `17-contracts`,
+  `18-behavior-baseline`, `19-platform-inventory`, `20-migration-strategy`,
+  `21-work-packages`, in that order — are never written here; they are appended only
+  when Phase 1 enables migration mode (see "Migration mode").
+
   Then proceed to Step 2.
 - **One found:** read its `state.json`, proceed to Step 2.
 - **More than one found:** ask the user which one to resume (list the folder names and
   each one's `created` timestamp from its `state.json`).
-- **A found folder's `phases` keys don't match the list above** (e.g. it still has a
-  `02-exclusions` key): it was created by an older version of this plugin with a
-  different phase numbering, and can't be resumed safely. Tell the user so, and offer
-  to start a fresh scan instead (using the same folder-naming rule as below).
+- **A found folder's `state.json` has no `migration` field, or its `phases` keys don't
+  match what that field implies** (the base keys when `migration.enabled` is `false`;
+  the base keys plus all migration keys when it is `true`): it was created by another
+  version of this plugin, or is inconsistent, and can't be resumed safely. Tell the
+  user so, and offer to start a fresh scan instead (using the same folder-naming rule
+  as below).
 - **A found folder has every phase `"done"`:** ask the user whether they want to (a) just
-  view the existing results (point them to its `14-findings.md` and
-  `15-upgrade-roadmap.md`), or (b) start a fresh scan — if they choose fresh, determine
-  the folder name to use as follows: start from `Scan-<YYYY-MM-DD>` (today's date); if a
-  folder with that name already exists, append `-2`, `-3`, etc. until you find a name
-  that doesn't collide; use that name instead of the default when creating the new
-  folder above.
+  view the existing results (point them to the files listed in Step 2's completion
+  message), or (b) start a fresh scan — if they choose fresh, determine the folder name to use as follows: start from `Scan-<YYYY-MM-DD>` (today's
+  date); if a folder with that name already exists, append `-2`, `-3`, etc. until you
+  find a name that doesn't collide; use that name instead of the default when creating
+  the new folder above.
 
 ## Step 2 — Run remaining phases
 
 Repeat until every key in `phases` is `"done"`, or a phase fails:
 
-1. Find the first phase key (in the fixed order shown above) whose status is not
-   `"done"`.
+1. Find the first phase key whose status is not `"done"`, in the fixed order: the base
+   keys as listed in Step 1, then (in migration mode) the migration keys in the order
+   listed there — never in the order keys happen to appear in `state.json`.
 2. **If that phase key is `01-goals`:** run "Phase 1 — Modernization Goals" below
    instead of dispatching a subagent, then restart this loop from step 1.
 3. **If that phase key's status is `"awaiting_user_review"` or `"revising"`:** run
-   "Phase Review Loop (applies to Phases 2–15)" below instead of dispatching a fresh
+   "Phase Review Loop (applies to every subagent-run phase)" below instead of dispatching a fresh
    initial run, then restart this loop from step 1.
 4. **Otherwise** (status `"pending"`), dispatch the `scan-phase` subagent (via the
    Agent tool) with a prompt giving it:
@@ -95,6 +107,13 @@ Repeat until every key in `phases` is `"done"`, or a phase fails:
      context when the skill is invoked), and pass the resulting absolute path
    - the scan folder's absolute path
    - for `15-roadmap` specifically: also pass the absolute path to `01-goals.md`
+   - in migration mode only (`migration.enabled` true), for every phase from
+     `02-navigation-map` onward: the literal line `Migration mode: enabled; target:
+     <migration.target>`. Without migration mode, never include a migration line —
+     phases then produce exactly their non-migration output.
+   - for every migration key (`16-…` to `21-…`): also the absolute paths to
+     `01-goals.md` and to `references/migration-traceability.md` (resolved relative to
+     this skill's base directory, like the phase file)
    Then:
    - **If the subagent succeeds** (its expected output file(s) now exist in the scan
      folder): set the phase's status to `"awaiting_user_review"`, initialize its
@@ -105,14 +124,20 @@ Repeat until every key in `phases` is `"done"`, or a phase fails:
      field containing the reason, save `state.json`, report the failure to the user, and
      stop the loop. Do not dispatch later phases with missing prerequisite data.
 5. When every phase is `"done"`, tell the user the scan is complete and point them to
-   `14-findings.md` and `15-upgrade-roadmap.md` in the scan folder.
+   `14-findings.md` and `15-upgrade-roadmap.md` in the scan folder. In migration mode,
+   also point them to `20-migration-strategy.md`, `21-work-packages.md` (including its
+   ready-to-copy `AGENTS.md`/`CLAUDE.md` section), `migration-index.json`, and the
+   Runtime Capture Checklist in `18-behavior-baseline.md`, which they must complete
+   against the running system before the first work package starts.
 
 ## Phase 1 — Modernization Goals (runs here, not as a subagent)
 
 Phase 15's roadmap must weigh its recommendations against the organization's actual
 modernization goals, not just technical findings. Gathering those goals needs user
 interaction, so it happens here, before any codebase scanning starts — the
-`15-roadmap` subagent itself is non-interactive and only reads/writes files.
+`15-roadmap` subagent itself is non-interactive and only reads/writes files. Phase 1
+also settles whether the modernization includes migrating to a different tech
+stack/platform, which decides whether migration mode (phases 16–21) is enabled.
 
 This phase's status moves through `pending` → `awaiting_user_fill` →
 `awaiting_clarity_review` → `done`, rather than the simple pending/done other phases
@@ -121,21 +146,44 @@ use, to reflect the multi-turn interaction it requires.
 1. **Status `"pending"`:** create `01-goals.md` in the scan folder (template below), set
    `phases["01-goals"].status` to `"awaiting_user_fill"` in `state.json` and save it.
    Tell the user the file was created, ask them to fill in — or edit/remove — the
-   example goals with the organization's actual modernization goals, and to tell you
-   when they're done. Then stop; do not proceed further in this turn.
+   example goals with the organization's actual modernization goals, and ask
+   explicitly: does the modernization include migrating (part of) the system to a
+   different tech stack or platform (e.g. .NET → Go)? If yes, they fill in the
+   `## Migration target` section, which enables the migration phases; if no, they
+   delete it or write "None". Ask them to tell you when they're done. Then stop; do not
+   proceed further in this turn.
 2. **Status `"awaiting_user_fill"`:** this only continues once the user signals they've
    filled in `01-goals.md`. Read the file and review each stated goal for clarity — is it
    specific enough to guide a roadmap trade-off (e.g. "lower cloud spend by consolidating
-   redundant services" is clear; "be more modern" is not)? If every goal is already
-   clear, or the user says to proceed as-is, set `phases["01-goals"].status` to `"done"`
-   with a `completed_at` timestamp, save `state.json`, and continue. Otherwise, set it to
-   `"awaiting_clarity_review"`, ask the user targeted clarifying questions about only the
-   unclear goals, and stop; do not proceed further in this turn.
+   redundant services" is clear; "be more modern" is not)? Also settle the migration
+   answer from the `## Migration target` section:
+   - **Filled in** (no `<…>` placeholders left in its target stack line): migration is
+     wanted. Review it for clarity like a goal — the target stack (or an explicit
+     "undecided — propose options"), the subsystems in migration scope, whether old and
+     new must coexist, and at least one measurable success criterion (e.g. "all public
+     REST and event contracts wire-compatible during coexistence") are required.
+   - **Deleted, or "None"/"no":** migration is not wanted.
+   - **Still only placeholders:** the answer is unknown — ask the yes/no migration
+     question as one of the clarifying questions.
+   If every goal is already clear and the migration answer is settled and clear, or the
+   user says to proceed as-is (then an unknown migration answer counts as "no"), run
+   "Completing Phase 1" below and continue. Otherwise, set the status to
+   `"awaiting_clarity_review"`, ask the user targeted clarifying questions about only
+   the unclear goals and/or the migration target, and stop; do not proceed further in
+   this turn.
 3. **Status `"awaiting_clarity_review"`:** once the user answers, update `01-goals.md`
-   with the clarified wording. If new ambiguity remains, repeat step 2's review (stay in
-   `"awaiting_clarity_review"`). Once all goals are clear or the user says to proceed
-   as-is, set `phases["01-goals"].status` to `"done"` with a `completed_at` timestamp and
-   save `state.json`.
+   with the clarified wording (including the `## Migration target` section). If new
+   ambiguity remains, repeat step 2's review (stay in `"awaiting_clarity_review"`). Once
+   all goals and the migration answer are clear or the user says to proceed as-is, run
+   "Completing Phase 1" below.
+
+**Completing Phase 1:** in one single `state.json` save, set `phases["01-goals"].status`
+to `"done"` with a `completed_at` timestamp, and set the top-level `migration` field:
+leave it `{ "enabled": false }` if migration is not wanted, or set it to
+`{ "enabled": true, "target": "<one line: target stack/platform, or 'unspecified'>" }` if
+it is — in which case also append every migration key to `phases`, each as
+`{ "status": "pending" }`, in the order listed in Step 1. Writing both in one save means
+an interrupted session can never leave migration enabled without its phase keys.
 
 `01-goals.md` template (pre-fill with these examples, adapted/trimmed if obviously
 irrelevant to the codebase's domain):
@@ -163,11 +211,23 @@ useful input for a roadmap; "be more modern" is not.
 - Ease hiring by moving toward more commonly available skills/technologies.
 
 <!-- Organization-specific goals go here -->
+
+## Migration target
+
+<!-- Only fill this in if the modernization includes migrating (part of) the system to a different tech stack or platform (e.g. .NET -> Go). Filling it in enables the migration phases (16–21): functional specification, contracts, behavior baseline, platform inventory, migration strategy, and agent work packages. If no migration is planned, delete this section or write "None". -->
+
+- **Target stack:** <language/runtime and main frameworks, e.g. "Go 1.23, chi, pgx", or "undecided — propose options">
+- **Target platform/hosting:** <e.g. "unchanged: Kubernetes", or the new platform>
+- **Subsystems in migration scope:** <"all", or a list>
+- **Coexistence:** <must old and new run side by side during the migration (strangler / parallel run), or is a big-bang cutover acceptable?>
+- **Success criteria:** <measurable, e.g. "all public REST and event contracts wire-compatible during coexistence; all characterization tests pass against both implementations; cutover by Q3">
+- **Constraints / non-goals:** <e.g. "keep RabbitMQ and SQL Server in the first wave", "no functional changes during migration">
 ```
 
-## Phase Review Loop (applies to Phases 2–15)
+## Phase Review Loop (applies to every subagent-run phase)
 
-Every phase from `02-navigation-map` through `15-roadmap` goes through the same
+Every phase from `02-navigation-map` through `15-roadmap` — and, in migration mode,
+`16-functional-spec` through `21-work-packages` — goes through the same
 in-conversation review loop before it counts as `"done"`. Because this review happens
 in-conversation, a phase in `"awaiting_user_review"` or `"revising"` can never run in
 parallel with another phase, and no later phase may start until it resolves to
@@ -200,7 +260,11 @@ latest output addressed it.
    folder is covered by a Directory Map row (the user may have flipped a row from `yes`
    to `no` by direct edit, and that folder was never mapped). If any such folder isn't
    covered, don't mark the phase done — tell the user, and handle it as raised issues
-   (step 3) with feedback asking to map the re-included folder(s). Otherwise (and for
+   (step 3) with feedback asking to map the re-included folder(s). In migration mode,
+   also check whether any Directory Map row is now `In Scope: no` or any Exclusions row
+   marked `yes` covers first-party code of a deployable unit; if so, warn the user that
+   the migration phases will not be able to specify or plan that code, and ask them to
+   confirm before proceeding. Otherwise (and for
    every other phase), set the phase's status to `"done"` with a `completed_at`
    timestamp, save `state.json`, and continue the Step 2 loop (report a one-line
    progress update, e.g. "Phase 7 (Code Quality) done → 07-code-quality.md").
@@ -208,7 +272,8 @@ latest output addressed it.
    faithfully summarized>", "requested_at": "<now, ISO 8601>" }` to the phase's
    `feedback` array, set its status to `"revising"`, and save `state.json`. Then
    dispatch the `scan-phase` subagent again (same phase instruction file, scan folder,
-   and any extra inputs as the initial dispatch — see Step 2), additionally passing it:
+   and any extra inputs as the initial dispatch, including the migration-mode line —
+   see Step 2), additionally passing it:
    - the absolute path(s) to the phase's existing output file(s)
    - the full `feedback` array collected so far for this phase
    telling it this is a revision: it must rewrite the output file(s) from scratch,
@@ -224,6 +289,30 @@ Note: for `02-navigation-map`, `.git` and every `Scan-*` folder (this scan's own
 folders, including this one) remain excluded from every later phase regardless of what
 the Exclusions table says or what feedback the user gives — that invariant is enforced
 directly by the `scan-phase` agent definition, not by the table's contents.
+
+## Migration mode
+
+Migration mode is opt-in, chosen in Phase 1, and recorded in the top-level `migration`
+field of `state.json` (`{ "enabled": true, "target": "<one line>" }`). When enabled:
+
+- the migration keys (Step 1) are part of `phases`, run after `15-roadmap` in the order
+  listed, and use the same dispatch and Phase Review Loop as every other phase. They run
+  last because Phase 20 needs `14-findings.md` and `15-upgrade-roadmap.md`, and each
+  migration phase builds on the previous one:
+
+  | Key | Instruction file | Output file(s) |
+  |---|---|---|
+  | `16-functional-spec` | `phases/16-functional-spec.md` | `16-functional-spec.md`, `16-functional-spec.json` |
+  | `17-contracts` | `phases/17-contracts.md` | `17-contracts.md`, `17-contracts.json` |
+  | `18-behavior-baseline` | `phases/18-behavior-baseline.md` | `18-behavior-baseline.md`, `18-behavior-baseline.json` |
+  | `19-platform-inventory` | `phases/19-platform-inventory.md` | `19-platform-inventory.md` |
+  | `20-migration-strategy` | `phases/20-migration-strategy.md` | `20-migration-strategy.md` |
+  | `21-work-packages` | `phases/21-work-packages.md` | `21-work-packages.md`, `migration-index.json` |
+
+- every dispatch from Phase 2 onward carries the migration-mode line (Step 2), which
+  makes phases 2, 5, 6, 12, 13, and 15 add their clearly labeled migration-only
+  sections; without it they produce exactly their normal output.
+- a phase "succeeds" only if every output file listed above for it exists.
 
 ## Resuming after a context reset
 

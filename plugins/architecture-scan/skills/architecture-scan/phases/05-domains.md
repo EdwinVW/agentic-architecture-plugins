@@ -37,6 +37,24 @@ Flag mismatches here — this is raw input for Phase 13 (Docs vs. Reality), so b
 explicit and specific rather than vague.
 ```
 
+## Migration Mode (only when the dispatch prompt says migration mode is enabled)
+Every subsystem from `04-subsystems.md` must map to at least one domain — auxiliary
+subsystems (audit, notification, simulators, scheduled jobs) included; give one its own
+domain rather than leaving it unmapped. Any claim marked `(inference)` about a domain's
+boundary, ownership, or the code that implements it must either be verified (read the
+code in scope and cite `path:line`) or listed as an open question.
+
+Add this section to the end of the output file:
+
+```
+## Migration Open Questions
+| Item | Why it matters for the migration | What must be checked to resolve it |
+|---|---|---|
+```
+
+Write "None" under the heading if every such claim was verified. Without migration mode,
+neither this rule nor this section applies.
+
 ## Evidence Rules
 Every domain-to-code mapping must cite specific `path:line` locations from the
 navigation map or source files — not just a directory name. If a domain is asserted

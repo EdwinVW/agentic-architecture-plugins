@@ -8,7 +8,7 @@
     {
       "name": "architecture-scan",
       "source": "./plugins/architecture-scan",
-      "description": "Generic, resumable architecture/codebase assessment scan. Produces evidence-based findings and an upgrade roadmap for any codebase, in any technology."
+      "description": "Generic, resumable architecture/codebase assessment scan. Produces evidence-based findings and an upgrade roadmap for any codebase, in any technology, plus an optional migration mode that prepares an agentic migration to another tech stack (functional spec, contracts, behavior baseline, strategy, agent work packages, traceability index)."
     },
     {
       "name": "architecture-diagrams",

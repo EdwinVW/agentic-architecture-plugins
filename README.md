@@ -19,7 +19,7 @@ directly by name:
 
 | Plugin | Description |
 |---|---|
-| [architecture-scan](plugins/architecture-scan/README.md) | Generic, resumable architecture/codebase assessment scan. Produces evidence-based findings and an upgrade roadmap for any codebase, in any technology. |
+| [architecture-scan](plugins/architecture-scan/README.md) | Generic, resumable architecture/codebase assessment scan. Produces evidence-based findings and an upgrade roadmap for any codebase, in any technology, plus an optional migration mode that prepares an agentic migration to another tech stack (functional spec, contracts, behavior baseline, strategy, agent work packages, traceability index). |
 | [architecture-diagrams](plugins/architecture-diagrams/README.md) | Architecture diagram tools. Produces hand-drawn style Excalidraw diagrams (editable source + PNG) for use in architecture documentation. |
 
 ## Work in progress

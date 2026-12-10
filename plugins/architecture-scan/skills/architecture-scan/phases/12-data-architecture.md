@@ -38,6 +38,24 @@ Well-managed migrations, clear data ownership per subsystem, evidence of encrypt
 access controls around sensitive data.
 ```
 
+## Migration Mode (only when the dispatch prompt says migration mode is enabled)
+For every data store, state the owner(s), the schema source of truth (migrations,
+ORM model, or schema-less), and how stored payloads are serialized — explicitly noting
+any language-specific type information persisted in the data (e.g. type or assembly
+names in an event store or serialized columns). Any of these still marked
+`(inference)` must either be verified or listed as an open question.
+
+Add this section to the end of the output file:
+
+```
+## Migration Open Questions
+| Item | Why it matters for the migration | What must be checked to resolve it |
+|---|---|---|
+```
+
+Write "None" under the heading if every such claim was verified. Without migration mode,
+neither this rule nor this section applies.
+
 ## Evidence Rules
 Every data store must cite the connection/config file or ORM/migration file that
 defines it. Cross-subsystem flow claims must cite the specific code on both ends where

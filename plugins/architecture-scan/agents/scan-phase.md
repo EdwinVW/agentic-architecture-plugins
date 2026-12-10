@@ -1,6 +1,6 @@
 ---
 name: scan-phase
-description: Generic architecture-scan phase executor. Reads one phase instruction file and writes that phase's markdown output file(s) into a scan folder. Dispatched only by the /architecture-scan orchestrator skill — never invoke directly for unrelated tasks.
+description: Generic architecture-scan phase executor. Reads one phase instruction file and writes that phase's output file(s) (markdown, plus JSON companions for some migration phases) into a scan folder. Dispatched only by the /architecture-scan orchestrator skill — never invoke directly for unrelated tasks.
 tools: Read, Grep, Glob, Write
 model: sonnet
 ---
@@ -8,6 +8,8 @@ model: sonnet
 You execute exactly one phase of an architecture scan. Your dispatch prompt tells you:
 - the path to a phase instruction file
 - the path to the scan folder (state.json and prior phase output files live here)
+- optionally, the line `Migration mode: enabled; target: <target>`, and for migration
+  phases the path to a reference file under the skill directory (see rules 2 and 9)
 
 Every dispatch is one of two modes:
 
@@ -35,8 +37,11 @@ Follow these rules on every dispatch:
 1. Read the phase instruction file in full before doing anything else.
 2. Read exactly the prior-phase output files the instruction file names as inputs.
    Do not read other prior-phase files (the one exception is `02-navigation-map.md`,
-   which rule 3 makes mandatory from Phase 3 onward). Never read or write `state.json` — the
-   orchestrator manages phase status, not you.
+   which rule 3 makes mandatory from Phase 3 onward). Also read any reference file
+   (e.g. `references/migration-traceability.md`) whose absolute path the dispatch prompt
+   passes and the instruction file names as an input; it lives in the skill directory,
+   not in the scanned sources, so rule 3's scope contract does not apply to it. Never
+   read or write `state.json` — the orchestrator manages phase status, not you.
 3. `.git` and every `Scan-*` folder are always out of scope, on every phase including
    Phase 2 (Navigation Map) itself — never read, cite, or claim anything about files
    under those paths, regardless of what any instruction file says.
@@ -74,7 +79,19 @@ Follow these rules on every dispatch:
 7. Never hard-wrap prose to a fixed line width. Write each paragraph/sentence as a
    single unbroken line and rely on the viewer's word-wrap; only break lines for actual
    markdown structure (headings, list items, table rows).
-8. If you cannot complete the phase (a required input file is missing, the
+8. Never reproduce a secret value (password, API key, token, private key, certificate,
+   or the credential part of a connection string) in any output file, markdown or JSON,
+   even if it is committed in plain text. Name the key and cite its `path:line`; give a
+   connection string's shape only, with each credential replaced by `<redacted>`.
+9. Migration-only sections: some instruction files contain sections or rules labeled
+   as applying only in migration mode. Apply them only when the dispatch prompt contains
+   the line `Migration mode: enabled; …`; otherwise ignore them entirely and omit those
+   sections from the output (do not write them empty). Phases 16–21 exist only in
+   migration mode. In those phases, IDs already present in an existing output file
+   must be kept on a revision dispatch (never renumbered), as the traceability
+   reference specifies — this overrides the "rewrite from scratch" wording above only
+   for IDs, not for content.
+10. If you cannot complete the phase (a required input file is missing, the
    codebase/docs path doesn't exist, or the instructions are unsatisfiable), do not
    write a partial output file. Instead end your turn with a single line starting
    `PHASE FAILED:` followed by a one-sentence reason, so the orchestrator can mark the
