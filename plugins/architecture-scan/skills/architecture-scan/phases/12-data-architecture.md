@@ -9,6 +9,8 @@ any visible handling of sensitive or personal data (PII).
   and anything matching an Exclusions row marked `Exclude: yes`)
 - `04-subsystems.md`
 - `05-domains.md`
+- `06-architecture-and-integrations.md` (integration paths and serialization — in
+  migration mode, persisted payloads often share the wire format described there)
 
 ## Output
 Write `12-data-architecture.md` with these sections:
@@ -42,8 +44,12 @@ access controls around sensitive data.
 For every data store, state the owner(s), the schema source of truth (migrations,
 ORM model, or schema-less), and how stored payloads are serialized — explicitly noting
 any language-specific type information persisted in the data (e.g. type or assembly
-names in an event store or serialized columns). Any of these still marked
-`(inference)` must either be verified or listed as an open question.
+names in an event store or serialized columns). Do not call a persisted format
+portable unless its serializer settings and the types it serializes (e.g. tuples,
+polymorphic types, dates) have been checked. Any of these still marked `(inference)`
+must be verified from the code whenever the code can settle it; list it as an open
+question only if it needs the running system, material outside scope, or a user
+decision.
 
 Add this section to the end of the output file:
 

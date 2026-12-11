@@ -50,8 +50,11 @@ Every communication link must be evidenced at both ends (the calling/publishing 
 the handling/consuming code), and must name the transport details visible in code
 (route, exchange/queue/routing key, message type). Record any language- or
 framework-specific serialization or type-name mechanism seen on an integration path
-(e.g. a message type header holding a class name) — Phase 17 builds on it. Any link or
-detail still marked `(inference)` must either be verified or listed as an open question.
+(e.g. a message type header holding a class name) — Phase 17 builds on it. Describe
+error and acknowledgement behavior per consumer, not as one pattern for all. Any link or
+detail still marked `(inference)` must be verified from the code whenever the code can
+settle it; list it as an open question only if it needs the running system, material
+outside scope, or a user decision.
 
 Add this section to the end of the output file:
 

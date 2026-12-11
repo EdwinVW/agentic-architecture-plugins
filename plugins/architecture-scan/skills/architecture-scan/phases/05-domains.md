@@ -41,8 +41,10 @@ explicit and specific rather than vague.
 Every subsystem from `04-subsystems.md` must map to at least one domain — auxiliary
 subsystems (audit, notification, simulators, scheduled jobs) included; give one its own
 domain rather than leaving it unmapped. Any claim marked `(inference)` about a domain's
-boundary, ownership, or the code that implements it must either be verified (read the
-code in scope and cite `path:line`) or listed as an open question.
+boundary, ownership, or the code that implements it must be verified (read the code in
+scope and cite `path:line`) whenever the code can settle it; list it as an open
+question only if it needs the running system, material outside scope, or a user
+decision.
 
 Add this section to the end of the output file:
 

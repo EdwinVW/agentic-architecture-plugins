@@ -24,6 +24,7 @@ This file is not a phase instruction file and produces no output of its own. The
 | `MAP-NNN` | 19 | Source-construct → target-construct mapping row | `MAP-015` |
 | `MU-NN` | 20 | Migration unit | `MU-03` |
 | `WP-NN` | 21 | Agent work package | `WP-07` |
+| `OQ-21-NNN` | target repository | Open question raised while executing a work package (recorded in the target repository's open-questions file, never in this scan) | `OQ-21-003` |
 
 `<DOMAIN>` is a short uppercase code (letters/digits only, max 12 characters) that Phase 16 assigns to each domain from `05-domains.md` and lists in its Domain Codes table. Finding numbers `F1`, `F2`, … are issued by `14-findings.md` and reused as-is.
 
@@ -32,6 +33,8 @@ This file is not a phase instruction file and produces no output of its own. The
 - Number sequentially per prefix, zero-padded (`NNN` = 3 digits, `NN` = 2 digits), starting at 1.
 - On a revision dispatch, keep every ID already present in the existing output for the same item. Never renumber. New items take the next free number for their prefix. An item that is removed keeps its ID retired: list it under the phase's `Retired IDs` section with the reason, and never reuse the number.
 - Never reference an ID that does not exist in the file that issues it. Before finishing, check every referenced upstream ID against its source file.
+- Write ID lists out in full in both markdown and JSON (`CT-REST-001, CT-REST-002`); never use ranges such as `CT-REST-001..014` or shorthand such as `FR-WORKSHOP-001, -002`.
+- Open-question links run both ways: an `OQ-*` lists in `blocks` every item it blocks, and each of those items lists that `OQ-*` in its `open_questions` (where the item has that field).
 
 ## Shared vocabularies
 
@@ -39,7 +42,8 @@ This file is not a phase instruction file and produces no output of its own. The
 - `priority`: `must` (parity required at cutover), `should` (parity expected, a short gap is tolerable), `could` (nice to keep; may be dropped by decision).
 - `disposition` (set by Phase 20): `port-as-is`, `fix-before-migration`, `fix-in-target`, `drop`, `undecided`. Phase 20's finding table additionally uses `n/a` for findings that do not affect the migration; `n/a` is never a requirement's disposition.
 - `status` (initial value written by Phase 21; updated later by the target project): `not-started`, `in-progress`, `ported`, `parity-verified`, `dropped`.
-- `source_refs`: array of strings `path/to/file:line` or `path/to/file:start-end`, relative to the scan's source root.
+- `source_refs`: array of strings `path/to/file:line` or `path/to/file:start-end`, relative to the scan's source root — one range per string; never join several ranges with commas (write `a.cs:12` and `a.cs:40-44` as two strings).
+- NFR `category` (in `16-functional-spec.json`): one of `health`, `logging`, `resilience`, `concurrency`, `consistency`, `performance`, `security`, `configuration`, `lifecycle`.
 
 ## Secrets
 
@@ -128,7 +132,7 @@ All companion files are UTF-8 JSON with a top-level `"schema_version": "1.0"`. U
 }
 ```
 
-`coverage` has exactly one entry per `FR-*`/`NFR-*` ID in `16-functional-spec.json`.
+`coverage` has exactly one entry per `FR-*`/`NFR-*` ID in `16-functional-spec.json`, and each entry is exactly derived from the items: `covered_by` = every `TS-*`/`ACC-*` whose `requirements` list the requirement, `backlog` = every such `CHR-*`, `captures` = every such `CAP-*`.
 
 ## `migration-index.json` (written by Phase 21)
 
@@ -166,5 +170,7 @@ Rules:
 - Every `FR-*`/`NFR-*` from `16-functional-spec.json` appears exactly once in `requirements`, with exactly one `work_package` unless its `disposition` is `drop` (then `work_package` is `null` and `status` is `dropped`).
 - Every `CT-*` from `17-contracts.json` appears exactly once in `contracts` and is assigned to at least one work package.
 - Every ID referenced anywhere in the index exists in the file that issues it.
-- `summary` counts are computed from the arrays in the same file.
+- `summary` counts are computed from the arrays in the same file: `requirements_with_existing_tests` counts requirements with a non-empty `tests.existing` (TS only; acceptance scenarios are not counted), `requirements_needing_characterization` counts those with a non-empty `tests.characterization_backlog`, and `open_questions_total` is the length of `open_questions`.
+- During execution the target repository keeps its own working copy of this file; open questions raised there use `OQ-21-NNN` with `source_file` set to the target repository's open-questions file, and `open_questions_total` is recomputed from the array.
+- `scripts/validate-migration.py <scan folder>` (next to this skill) checks these rules mechanically.
 - Progress is measured by the target project updating `status` fields (e.g. share of `must` requirements in `parity-verified`); the scan itself never sets anything other than `not-started` or `dropped`.

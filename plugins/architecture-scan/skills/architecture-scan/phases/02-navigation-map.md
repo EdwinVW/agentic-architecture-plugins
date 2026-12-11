@@ -38,7 +38,9 @@ Before building the Directory Map:
    predetermined structure (such as a fixed top-level "code" folder plus a "docs"
    folder) going in — this listing is how that structure gets discovered, whatever
    shape it turns out to have (a single source tree, several independent top-level
-   folders, source and documentation interleaved, etc.).
+   folders, source and documentation interleaved, etc.). If you list with Glob, its
+   results stop at 100 entries: list one directory level at a time (e.g. `src/*`,
+   then `src/<dir>/*`) until no result is truncated, so no directory is missed.
 2. Never descend into `.git` or any `Scan-*` folder — these are always excluded (see
    Step 3), so walking their contents would only waste tokens.
 3. While listing, detect exclusion candidates: folders, file types, and file patterns

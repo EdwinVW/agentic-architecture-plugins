@@ -14,9 +14,10 @@ here runs inside Claude Code itself.
 | Component | Location | Role |
 |---|---|---|
 | **`architecture-scan` skill** | `skills/architecture-scan/SKILL.md` | The orchestrator. Runs Phase 1 (Modernization Goals) directly, then drives a control loop that dispatches one phase at a time and tracks progress in `state.json`. Also runs the generic, in-conversation Phase Review Loop for every phase from 2 through 15 (and 16 through 21 in migration mode), right after that phase's subagent runs — presenting the output, collecting either a confirmation or feedback, and re-dispatching the subagent to address feedback for as many rounds as needed. |
-| **`scan-phase` subagent** | `agents/scan-phase.md` | A single generic worker, dispatched for every phase (2–15, plus 16–21 in migration mode), potentially more than once per phase if the user requests revisions. It reads one phase instruction file, does the work that file describes, and writes that phase's output file(s) — on a revision dispatch, it rewrites those file(s) from scratch to address the user's feedback. It never touches `state.json`, never dispatches subagents of its own, and never reproduces a secret value in any output. It writes a phase's migration-only sections only when the dispatch prompt says migration mode is enabled. `.git` and every `Scan-*` folder are hard-wired as always out of scope, on every phase including Phase 2 itself. From Phase 3 onward, it is hard-wired to read `02-navigation-map.md` before opening any other file, to use it as the primary index for what to ingest, and to never read anything matched by an Exclusions row marked `Exclude: yes` or under a Directory Map row marked `In Scope: no`. It never assumes a predetermined internal structure (e.g. a fixed "code" folder plus a "docs" folder) — the scan's source root is always the current working directory, and its structure is discovered by Phase 2, not assumed by any later phase. |
+| **`scan-phase` subagent** | `agents/scan-phase.md` | A single generic worker, dispatched for every phase (2–15, plus 16–21 in migration mode), potentially more than once per phase if the user requests revisions. It reads one phase instruction file, does the work that file describes, and writes that phase's output file(s) — on a revision dispatch, it updates those file(s) in place (Edit for targeted changes, Write only where the structure changes), checks every feedback claim against the sources before writing it in, and makes sure nothing correct was dropped. It never hands back output it knows is wrong. It never touches `state.json`, never dispatches subagents of its own, and never reproduces a secret value in any output. It writes a phase's migration-only sections only when the dispatch prompt says migration mode is enabled. `.git` and every `Scan-*` folder are hard-wired as always out of scope, on every phase including Phase 2 itself. From Phase 3 onward, it is hard-wired to read `02-navigation-map.md` before opening any other file, to use it as the primary index for what to ingest, and to never read anything matched by an Exclusions row marked `Exclude: yes` or under a Directory Map row marked `In Scope: no`. It never assumes a predetermined internal structure (e.g. a fixed "code" folder plus a "docs" folder) — the scan's source root is always the current working directory, and its structure is discovered by Phase 2, not assumed by any later phase. |
 | **Phase instruction files** | `skills/architecture-scan/phases/*.md` | One file per subagent-run phase (14 core files, `02`–`15`, plus 6 migration files, `16`–`21`), each defining that phase's goal, required inputs, output template, and evidence rules. This is where the actual "what to look for" logic lives — tuning a phase means editing one of these files, never the skill or the subagent (adding or removing a phase also touches the phase order in the skill — see "Extending the scan"). |
 | **Migration traceability reference** | `skills/architecture-scan/references/migration-traceability.md` | Migration mode only. Defines the stable ID formats (`FR-<DOMAIN>-NNN`, `CT-*`, `TS-*`/`CHR-*`/`ACC-*`/`CAP-*`, `CFG-*`/`EXT-*`/`MAP-*`, `MU-NN`, `WP-NN`, `OQ-<PP>-NNN`), the ID stability rules across revisions, the shapes of the JSON companion files, and the `migration-index.json` schema. The orchestrator passes its path to every migration-phase dispatch. |
+| **Migration validator** | `skills/architecture-scan/scripts/validate-migration.py` | Migration mode only. Run by the orchestrator after every dispatch of phases 16, 17, 18, and 21; checks the JSON companions and `migration-index.json` against the traceability reference (IDs, links in both directions, coverage, index rules, summary counts, `source_refs` form, secret-looking values). Errors trigger up to two automated revision rounds before the output is presented. |
 
 Using a fresh subagent per phase keeps each phase's context small and focused: a phase
 only ever reads the specific prior outputs it's told to depend on, never the whole
@@ -51,7 +52,7 @@ which is exactly the kind of work the generic `scan-phase` subagent and its
 per-phase instruction file are built for. Every phase from 2 through 15 (and 16 through 21 in migration mode) then pauses
 for the same in-conversation Phase Review Loop right after its subagent runs: the
 orchestrator presents the output and asks the user to either confirm it or describe
-issues; issues get fed back into a re-dispatch of the subagent, which rewrites the
+issues; issues get fed back into a re-dispatch of the subagent, which updates the
 output to address them, and the loop repeats until the user confirms. That review
 loop itself is handled by the orchestrator, not a subagent — it's pure user
 interaction with no codebase ingestion, the same reason Phase 1 runs in-conversation.
@@ -141,6 +142,13 @@ exactly as described above and produces identical output. With it:
   per item that the target project updates to measure progress.
 - The scan never runs the application: anything only observable at runtime is an open
   question (`OQ-<PP>-NNN`) or a recording on Phase 18's Runtime Capture Checklist.
+- After phases 16, 17, 18, and 21 the orchestrator runs
+  `scripts/validate-migration.py`; validation errors become automated feedback (at most
+  two rounds) before the output is shown to the user. For migration phases the
+  orchestrator also recommends an independent read-only review against the sources
+  before confirming.
+- A phase that is already `done` can be reopened when a later phase exposes an error in
+  it; the orchestrator then names the later phases that consumed it as possibly stale.
 
 ### Evidence rules
 

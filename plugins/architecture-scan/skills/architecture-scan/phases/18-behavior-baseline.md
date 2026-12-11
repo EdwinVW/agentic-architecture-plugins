@@ -9,6 +9,7 @@ This phase only runs when the orchestrator has enabled migration mode.
 - `02-navigation-map.md` (scope contract — skip any Directory Map row marked `In Scope: no` and anything matching an Exclusions row marked `Exclude: yes`)
 - `08-test-coverage.md` (test locations and frameworks)
 - `16-functional-spec.md`, `16-functional-spec.json`, `17-contracts.md`, `17-contracts.json`
+- The Build & Deploy Configuration Locations listed in `02-navigation-map.md`, and the timer/scheduler and consumer code of each subsystem in scope — read them where needed to make capture triggers executable
 - The migration traceability reference (absolute path given in the dispatch prompt) — ID formats and the `18-behavior-baseline.json` shape
 
 ## Method
@@ -16,7 +17,7 @@ This phase only runs when the orchestrator has enabled migration mode.
 2. Classify portability: `port-as-spec` (asserts externally observable behavior; can be re-expressed in the target stack against the same inputs/outputs), `rewrite` (valuable behavior but coupled to source-stack internals — mocks of framework types, reflection, private members), or `not-portable` (tests framework plumbing or implementation detail only). Give the reason for `rewrite`/`not-portable`.
 3. Identify end-to-end/UI/API scenario tests that drive the system through its public interfaces; these become `ACC-*` acceptance scenarios that both implementations must pass. Record the preconditions/test data they need.
 4. For every `FR-*`/`NFR-*` in `16-functional-spec.json`, decide coverage: covered by `TS-*`/`ACC-*`, or not. Every `must`/`should` requirement without coverage gets a `CHR-*` backlog item stating the exact behavior to characterize and the suggested test level. A requirement with only weak coverage (e.g. happy path only, while the FR lists error cases) gets a `CHR-*` for the uncovered part.
-5. For every contract in `17-contracts.json`, and every behavior that only the running system can show (exact serialized payloads, headers, timing/ordering, emails), define a `CAP-*` runtime capture: what to record, from which interface, which scenario triggers it, and how it is used as a golden master or contract test. Every `CT-MSG-*` and `CT-PERSIST-*` with embedded type information needs at least one `CAP-*`.
+5. For every contract in `17-contracts.json`, and every behavior that only the running system can show (exact serialized payloads, headers, timing/ordering, emails), define a `CAP-*` runtime capture: what to record, from which interface, which scenario triggers it, and how it is used as a golden master or contract test. Every `CT-MSG-*` and `CT-PERSIST-*` with embedded type information needs at least one `CAP-*`. Every trigger must be executable on demand: cite the code that decides when the behavior fires (timers, the date or state a handler selects on) and say how to provoke it; state what the procedure does to other captures and to real external systems (e.g. real e-mails sent) and how to avoid that; and name, per `CAP-*`, the secret locations it touches in its scrub list. Any scrub check you prescribe must detect real values, not masked placeholders such as `****`.
 
 ## Output
 Write two files: `18-behavior-baseline.md` and `18-behavior-baseline.json`.
@@ -71,7 +72,7 @@ IDs removed in a revision, with the reason. "None" on an initial run.
 - Follow the ID stability rules in the traceability reference.
 
 ## Self-check (do this before finishing)
-1. Coverage per Requirement has exactly one row per `FR-*`/`NFR-*` in `16-functional-spec.json`, and every uncovered `must`/`should` requirement has a `CHR-*`.
+1. Coverage per Requirement has exactly one row per `FR-*`/`NFR-*` in `16-functional-spec.json`, each row is exactly the set of `TS-*`/`ACC-*`/`CHR-*`/`CAP-*` items that link that requirement, and every uncovered `must`/`should` requirement has a `CHR-*`.
 2. Every `CT-MSG-*` and `CT-PERSIST-*` with embedded type information has at least one `CAP-*`.
 3. Every ID this phase issues (excluding Retired IDs, which never go into the JSON) appears in both the markdown and the JSON; IDs are unique; every referenced `FR-*`/`CT-*` exists in its source file.
 4. The JSON is well-formed (balanced brackets, double-quoted keys, no trailing commas, no comments) and has every key the reference defines.

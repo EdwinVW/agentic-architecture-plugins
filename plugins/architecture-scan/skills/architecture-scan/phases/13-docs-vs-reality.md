@@ -61,4 +61,7 @@ Undocumented that the migration phases must specify from code alone.
 Every "Contradicted or Stale" row must cite both the specific documentation location
 and the specific prior-phase file/finding that contradicts it. Do not flag a doc as
 stale based on your own assumption about what "should" be true — only based on what an
-earlier phase actually found and cited.
+earlier phase actually found and cited. If you find a contradiction no prior phase
+reported, you may read the code in scope to confirm it: cite the code `path:line`
+directly and mark the row "new in this phase". Never cite a prior-phase section or
+finding that does not contain the claim.

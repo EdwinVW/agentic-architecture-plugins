@@ -117,7 +117,8 @@ Repeat until every key in `phases` is `"done"`, or a phase fails:
    Then:
    - **If the subagent succeeds** (its expected output file(s) now exist in the scan
      folder): set the phase's status to `"awaiting_user_review"`, initialize its
-     `feedback` field to `[]`, save `state.json`, then run "Phase Review Loop" below to
+     `feedback` field to `[]`, save `state.json`, run "Automated validation (migration
+     mode)" below if it applies to this phase, then run "Phase Review Loop" below to
      present the output and ask for review — do not mark the phase `"done"` yet.
    - **If the subagent's final message starts with `PHASE FAILED:`, or its expected
      output file(s) don't exist:** set the phase's status to `"failed"` with an `error`
@@ -248,7 +249,11 @@ session (after a context reset) see exactly what was already asked for and confi
 latest output addressed it.
 
 1. **Status `"awaiting_user_review"`:** tell the user the phase's output file(s) were
-   (re)built (point to the filename(s)), and ask them to review the content and either:
+   (re)built (point to the filename(s)), and ask them to review the content and either
+   (for migration phases 16–21, also recommend checking the output against the sources
+   with an independent, read-only reviewer before confirming — first drafts of these
+   artifacts are most often wrong on exactly the details coexistence depends on: wire
+   formats, persisted data, ordering of cutover steps):
    - confirm it's good to proceed — with or without their own direct edits made straight
      to the file in the meantime (this is always allowed, and is the normal way to
      resolve Phase 2's `In Scope` (Directory Map) and `Exclude` (Exclusions) columns,
@@ -276,19 +281,52 @@ latest output addressed it.
    see Step 2), additionally passing it:
    - the absolute path(s) to the phase's existing output file(s)
    - the full `feedback` array collected so far for this phase
-   telling it this is a revision: it must rewrite the output file(s) from scratch,
-   still fully conforming to the instruction file's Output section, incorporating
-   everything already observed plus whatever's needed to address every piece of
+   telling it this is a revision: it must update the output file(s) in place (the
+   agent's revision mode), still fully conforming to the instruction file's Output
+   section, keeping everything that was correct and addressing every piece of
    feedback. On success, set the phase's status back to `"awaiting_user_review"`, save
-   `state.json`, and repeat from step 1 (present the updated output for another review
-   round). On failure (`PHASE FAILED:` or missing output), set the phase's status to
-   `"failed"` with an `error` field, save `state.json`, report the failure, and stop
-   the loop.
+   `state.json`, run "Automated validation (migration mode)" if it applies, and repeat
+   from step 1 (present the updated output for another review round). On failure
+   (`PHASE FAILED:` or missing output), set the phase's status to `"failed"` with an
+   `error` field, save `state.json`, report the failure, and stop the loop.
+
+**Reopening a finished phase.** If the user (or a later phase's review) finds an error
+in a phase that is already `"done"`, do not patch it silently: append the feedback to
+that phase's `feedback` array, set its status to `"revising"`, save `state.json`, and
+run step 3 for it. When it is confirmed again, name every later phase whose
+instruction file lists the reopened phase's output as an input, tell the user those
+outputs may now be stale, and offer to reopen them the same way. The Step 2 loop always
+resumes at the first phase that is not `"done"`.
 
 Note: for `02-navigation-map`, `.git` and every `Scan-*` folder (this scan's own output
 folders, including this one) remain excluded from every later phase regardless of what
 the Exclusions table says or what feedback the user gives — that invariant is enforced
 directly by the `scan-phase` agent definition, not by the table's contents.
+
+## Automated validation (migration mode)
+
+Applies after every successful dispatch (initial or revision) of `16-functional-spec`,
+`17-contracts`, `18-behavior-baseline`, and `21-work-packages`. Run
+`python3 <skill base directory>/scripts/validate-migration.py <scan folder>`. It checks
+every JSON companion present against `references/migration-traceability.md` (IDs,
+links in both directions, coverage, index rules, summary counts, `source_refs` form,
+secret-looking values).
+
+Each reported line starts with the file it concerns. Only errors in the file this
+phase writes count for this phase: `16-functional-spec.json` (16), `17-contracts.json`
+(17), `18-behavior-baseline.json` (18), `migration-index.json` (21).
+
+- No errors in this phase's file: continue. Show warnings, and errors in an earlier
+  phase's file, to the user in the review prompt (an earlier phase may need reopening —
+  see "Reopening a finished phase").
+- Errors in this phase's file: do not present the output yet. Append `{ "text":
+  "Automated validation: <those errors>", "requested_at": "<now>", "automated": true }`
+  to the phase's `feedback` array, set its status to `"revising"`, save `state.json`,
+  and re-dispatch as a revision (Phase Review Loop step 3). At most two automated
+  rounds per phase; after that, present the output with the remaining errors listed so
+  the user decides.
+- If `python3` is not available, skip this step and tell the user the companions were
+  not validated mechanically.
 
 ## Migration mode
 
