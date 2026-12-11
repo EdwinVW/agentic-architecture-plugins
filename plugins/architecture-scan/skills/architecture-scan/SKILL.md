@@ -99,8 +99,9 @@ Repeat until every key in `phases` is `"done"`, or a phase fails:
 3. **If that phase key's status is `"awaiting_user_review"` or `"revising"`:** run
    "Phase Review Loop (applies to every subagent-run phase)" below instead of dispatching a fresh
    initial run, then restart this loop from step 1.
-4. **Otherwise** (status `"pending"`), dispatch the `scan-phase` subagent (via the
-   Agent tool) with a prompt giving it:
+4. **Otherwise** (status `"pending"`), take the source baseline (see "Source integrity
+   check" below), then dispatch the `scan-phase` subagent (via the Agent tool) with a
+   prompt giving it:
    - the phase instruction file path: resolve `phases/<phase-key>.md` relative to
      this skill's own base directory
      (the directory containing this SKILL.md file — Claude Code provides this as
@@ -114,7 +115,8 @@ Repeat until every key in `phases` is `"done"`, or a phase fails:
    - for every migration key (`16-…` to `21-…`): also the absolute paths to
      `01-goals.md` and to `references/migration-traceability.md` (resolved relative to
      this skill's base directory, like the phase file)
-   Then:
+   Then run the source integrity check (below) before anything else; if it fails, the
+   phase is `"failed"` regardless of the subagent's result.
    - **If the subagent succeeds** (its expected output file(s) now exist in the scan
      folder): set the phase's status to `"awaiting_user_review"`, initialize its
      `feedback` field to `[]`, save `state.json`, run "Automated validation (migration
@@ -275,14 +277,15 @@ latest output addressed it.
    progress update, e.g. "Phase 7 (Code Quality) done → 07-code-quality.md").
 3. **If the user raises issues:** append `{ "text": "<their feedback, verbatim or
    faithfully summarized>", "requested_at": "<now, ISO 8601>" }` to the phase's
-   `feedback` array, set its status to `"revising"`, and save `state.json`. Then
-   dispatch the `scan-phase` subagent again (same phase instruction file, scan folder,
+   `feedback` array, set its status to `"revising"`, and save `state.json`. Then take
+   the source baseline and dispatch the `scan-phase` subagent again (same phase
+   instruction file, scan folder,
    and any extra inputs as the initial dispatch, including the migration-mode line —
    see Step 2), additionally passing it:
    - the absolute path(s) to the phase's existing output file(s)
    - the full `feedback` array collected so far for this phase
-   telling it this is a revision: it must update the output file(s) in place (the
-   agent's revision mode), still fully conforming to the instruction file's Output
+   telling it this is a revision (and run the source integrity check when it returns):
+   it must update the output file(s) in place (the agent's revision mode), still fully conforming to the instruction file's Output
    section, keeping everything that was correct and addressing every piece of
    feedback. On success, set the phase's status back to `"awaiting_user_review"`, save
    `state.json`, run "Automated validation (migration mode)" if it applies, and repeat
@@ -302,6 +305,26 @@ Note: for `02-navigation-map`, `.git` and every `Scan-*` folder (this scan's own
 folders, including this one) remain excluded from every later phase regardless of what
 the Exclusions table says or what feedback the user gives — that invariant is enforced
 directly by the `scan-phase` agent definition, not by the table's contents.
+
+## Source integrity check
+
+The scan must never change the scanned sources. The plugin's `PreToolUse` hook
+(`hooks/scan-guard.py`) blocks every `Write`/`Edit` by the `scan-phase` agent outside
+`<working directory>/Scan-*/` (and its writes to `state.json`). This check is the
+backstop in case the hook is not active:
+
+- **Baseline** (right before every `scan-phase` dispatch): run
+  `python3 <skill base directory>/scripts/source-snapshot.py save <scan folder>/.source-baseline`.
+  It records every path git reports outside `Scan-*/` with a hash of its content, so
+  edits to files that were already modified before the phase are caught too.
+- **After the dispatch returns:** run
+  `python3 <skill base directory>/scripts/source-snapshot.py compare <scan folder>/.source-baseline`.
+  Exit code 1 means the listed paths outside the scan folder changed during the phase:
+  set the phase's status to `"failed"` with an `error` listing those paths, save
+  `state.json`, tell the user to inspect them with `git diff` / `git status`, and stop
+  the loop. Never revert files yourself.
+- Exit code 2 (not inside a git work tree), or `python3` unavailable: skip this check
+  and tell the user once that source integrity relies on the hook alone.
 
 ## Automated validation (migration mode)
 

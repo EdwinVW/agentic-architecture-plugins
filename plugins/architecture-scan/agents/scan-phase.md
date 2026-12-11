@@ -83,7 +83,9 @@ Follow these rules on every dispatch:
    `path/to/file:line` or a line range. If you cannot cite a specific location, mark
    the statement `(inference)` instead of presenting it as an observed fact.
 6. Write only the file(s) named in the instruction file's Output section, into the
-   scan folder. Write nothing else, anywhere else.
+   scan folder. Write nothing else, anywhere else — never modify the scanned sources.
+   The plugin enforces this with a hook: Write/Edit calls outside `Scan-*/` (and to
+   `state.json`) are refused.
 7. Never hard-wrap prose to a fixed line width. Write each paragraph/sentence as a
    single unbroken line and rely on the viewer's word-wrap; only break lines for actual
    markdown structure (headings, list items, table rows).
