@@ -38,7 +38,9 @@ Before building the Directory Map:
    predetermined structure (such as a fixed top-level "code" folder plus a "docs"
    folder) going in — this listing is how that structure gets discovered, whatever
    shape it turns out to have (a single source tree, several independent top-level
-   folders, source and documentation interleaved, etc.).
+   folders, source and documentation interleaved, etc.). If you list with Glob, its
+   results stop at 100 entries: list one directory level at a time (e.g. `src/*`,
+   then `src/<dir>/*`) until no result is truncated, so no directory is missed.
 2. Never descend into `.git` or any `Scan-*` folder — these are always excluded (see
    Step 3), so walking their contents would only waste tokens.
 3. While listing, detect exclusion candidates: folders, file types, and file patterns
@@ -90,6 +92,19 @@ phase. Make an actual judgment per row — do not default every row to the same 
 
 You may open one representative *text* file inside a candidate folder if its name alone
 isn't enough to judge it. Never open binaries, archives, or media files.
+
+### Migration mode only (when the dispatch prompt says migration mode is enabled)
+
+The migration phases (16–21) must specify and plan every deployable unit that will be
+migrated, so in migration mode these judgments override the ones above:
+
+- Never mark `Exclude: yes` on first-party code of any deployable unit, however
+  secondary it looks — audit/logging services, notification/email services, scheduled
+  jobs, simulators, and tools or test harnesses used by end-to-end tests all stay in.
+- Never exclude generator inputs (`.proto`, OpenAPI/AsyncAPI specs, `.xsd`, `.avsc`,
+  code-generation templates), even when the generated output they produce is excluded.
+- Never exclude tests, test data, fixtures, or recorded payloads — Phase 18 uses them
+  as the behavior baseline.
 
 ## Step 3 — Output
 
@@ -143,6 +158,12 @@ Anything you noticed while mapping that later phases should specifically follow 
 (e.g. "this repo has two independent top-level app directories — Phase 4 should treat
 them as separate subsystems"), including any exclusion candidates you deliberately
 left at `no` and why.
+
+Migration mode only: end this section with a `Migration scope` bullet listing every
+deployable unit found (one line each: name and Directory Map path), and stating that
+marking any of those rows `In Scope: no` removes that unit from what the migration
+phases can specify and plan — every deployable unit that must be migrated has to stay
+in scope.
 ```
 
 `.git/**` and `Scan-*/**` must always appear as Exclusions rows with `Exclude` set to

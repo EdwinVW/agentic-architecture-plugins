@@ -45,6 +45,28 @@ partially adopted (e.g. CQRS naming conventions present but commands and queries
 share a model), call it out specifically.
 ```
 
+## Migration Mode (only when the dispatch prompt says migration mode is enabled)
+Every communication link must be evidenced at both ends (the calling/publishing code and
+the handling/consuming code), and must name the transport details visible in code
+(route, exchange/queue/routing key, message type). Record any language- or
+framework-specific serialization or type-name mechanism seen on an integration path
+(e.g. a message type header holding a class name) — Phase 17 builds on it. Describe
+error and acknowledgement behavior per consumer, not as one pattern for all. Any link or
+detail still marked `(inference)` must be verified from the code whenever the code can
+settle it; list it as an open question only if it needs the running system, material
+outside scope, or a user decision.
+
+Add this section to the end of the output file:
+
+```
+## Migration Open Questions
+| Item | Why it matters for the migration | What must be checked to resolve it |
+|---|---|---|
+```
+
+Write "None" under the heading if every such claim was verified. Without migration mode,
+neither this rule nor this section applies.
+
 ## Evidence Rules
 Every style label and every communication link must cite the specific structural
 evidence (`path:line` or directory structure from the nav map) that supports it — not

@@ -66,6 +66,21 @@ Call out any dependencies between recommendations (e.g. "introduce CI before
 increasing test coverage requirements, otherwise coverage can't be enforced").
 ```
 
+## Migration Mode (only when the dispatch prompt says migration mode is enabled)
+`01-goals.md` then has a `## Migration target` section. The Modernization Approach must
+explicitly address it (is migrating to that target consistent with the technical
+findings and the other goals; which subsystems it is most and least suited to). Add
+this section after Sequencing Notes (without migration mode, omit it):
+
+```
+## Migration Considerations
+For each roadmap item above, one line: do it before the migration (in the current
+stack), as part of the migration (in the target), or not at all because the migration
+makes it moot — with the reason. Detailed migration planning (functional specification,
+contracts, behavior baseline, platform inventory, strategy, and agent work packages)
+follows in phases 16–21; do not duplicate it here.
+```
+
 ## Evidence Rules
 Every item must be traceable to a specific prior phase file (cite it by filename) and,
 through that file, to a `path:line` in the codebase. Do not introduce new findings that

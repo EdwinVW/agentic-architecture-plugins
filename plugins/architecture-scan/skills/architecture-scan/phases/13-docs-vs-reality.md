@@ -45,8 +45,23 @@ scanned folder, state that plainly as a finding — little or no documentation i
 itself a maturity signal.
 ```
 
+## Migration Mode (only when the dispatch prompt says migration mode is enabled)
+Add this section to the end of the output file (without migration mode, omit it):
+
+```
+## Migration Notes
+Documentation that a migrating engineer or coding agent would be misled by: every
+"Contradicted or Stale" row that concerns behavior, contracts (APIs, messages, data
+formats), or configuration, restated as one line each with "the code is the
+specification here" and the evidence. Also list behavior-relevant areas found in
+Undocumented that the migration phases must specify from code alone.
+```
+
 ## Evidence Rules
 Every "Contradicted or Stale" row must cite both the specific documentation location
 and the specific prior-phase file/finding that contradicts it. Do not flag a doc as
 stale based on your own assumption about what "should" be true — only based on what an
-earlier phase actually found and cited.
+earlier phase actually found and cited. If you find a contradiction no prior phase
+reported, you may read the code in scope to confirm it: cite the code `path:line`
+directly and mark the row "new in this phase". Never cite a prior-phase section or
+finding that does not contain the claim.
